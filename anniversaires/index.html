@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Le paradoxe des anniversaires</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            color: #172b49;
+            font: 16px system-ui, sans-serif
+        }
+
+        main {
+            max-width: 1000px;
+            margin: auto;
+            padding: 20px
+        }
+
+        a {
+            color: #2359a0;
+            font-weight: 600
+        }
+
+        header {
+            background: #172b49;
+            color: white;
+            padding: 24px;
+            border-radius: 16px;
+            margin: 16px 0
+        }
+
+        h1 {
+            margin: 0 0 8px
+        }
+
+        section {
+            background: white;
+            border: 1px solid #dce4ee;
+            border-radius: 14px;
+            padding: 20px;
+            margin: 16px 0
+        }
+
+        h2 {
+            margin-top: 0
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+            border-radius: 8px;
+            padding: 10px;
+            border: 1px solid #aab9cc
+        }
+
+        button {
+            background: #2359a0;
+            color: white;
+            cursor: pointer;
+            border: 0;
+            font-weight: 600
+        }
+
+        button.secondary {
+            background: #e8eef6;
+            color: #172b49
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: default
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin: 12px 0
+        }
+
+        input[type=number] {
+            width: 90px
+        }
+
+        input[type=range] {
+            flex: 1;
+            min-width: 120px;
+            padding: 0
+        }
+
+        .people {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(94px, 1fr));
+            gap: 8px
+        }
+
+        .person {
+            padding: 10px 4px;
+            text-align: center;
+            background: #edf2f8;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            font-size: 14px
+        }
+
+        .person.match {
+            border-color: #b45309;
+            background: #fff0cc;
+            color: #78350f;
+            font-weight: 700
+        }
+
+        .person small {
+            display: block;
+            color: #526078
+        }
+
+        .metric {
+            font-size: 1.6rem;
+            font-weight: 700
+        }
+
+        .bar {
+            height: 20px;
+            background: #e5eaf0;
+            border-radius: 6px;
+            overflow: hidden
+        }
+
+        .bar span {
+            display: block;
+            height: 100%;
+            background: #17816c;
+            width: 0;
+            transition: width .25s
+        }
+
+        svg {
+            width: 100%;
+            height: auto
+        }
+
+        details summary {
+            cursor: pointer;
+            font-weight: 700
+        }
+
+        footer {
+            color: #526078;
+            font-size: 14px
+        }
+
+        button:focus-visible,
+        a:focus-visible,
+        input:focus-visible {
+            outline: 3px solid #d97706;
+            outline-offset: 3px
+        }
+
+        p {
+            line-height: 1.55
+        }
+
+        .muted {
+            color: #526078
+        }
+    </style>
+</head>
+
+<body>
+    <main><a href="../">← Retour au portail</a>
+        <header><small>ÉNIGMES, LOGIQUE ET JEUX · PROBABILITÉS</small>
+            <h1>Le paradoxe des anniversaires</h1>Combien de personnes faut-il pour observer un anniversaire commun ?
+        </header>
+        <section>
+            <h2>1. Expérience interactive</h2>
+            <p>Choisissez la taille du groupe, puis générez les anniversaires ou ajoutez les personnes une à une.</p>
+            <div class="controls"><label for="size">Nombre de personnes</label><input id="size" type="number" min="2"
+                    max="100" value="23"><input id="slider" aria-label="Nombre de personnes" type="range" min="2"
+                    max="100" value="23"></div>
+            <div class="controls"><button id="generate">Générer un groupe</button><button id="add"
+                    class="secondary">Ajouter une personne</button><button id="clear" class="secondary">Vider le
+                    groupe</button></div>
+            <p id="status" role="status"></p>
+            <div id="people" class="people"></div>
+            <p class="muted">Les dates communes sont encadrées et signalées par le symbole ★.</p>
+        </section>
+        <section>
+            <h2>2. Simulation automatique</h2>
+            <p>Chaque essai génère un nouveau groupe indépendant de la taille sélectionnée ci-dessus.</p>
+            <div class="controls"><label for="trials">Nombre de groupes</label><select id="trials">
+                    <option>10</option>
+                    <option>100</option>
+                    <option selected>1000</option>
+                    <option>10000</option>
+                </select><button id="simulate">Lancer la simulation</button></div>
+            <div id="result" aria-live="polite">Aucune simulation pour le moment.</div>
+            <div class="bar"><span id="fill"></span></div>
+        </section>
+        <section>
+            <h2>3. Explication mathématique</h2>
+            <details id="theory">
+                <summary>Révéler la solution théorique</summary>
+                <p>On suppose que les 365 dates sont équiprobables et que les anniversaires sont indépendants. Le 29
+                    février est exclu.</p>
+                <p>Il est plus facile de calculer la probabilité qu'aucune date ne se répète, puis de prendre le
+                    complément.</p>
+                <p>P(au moins deux anniversaires identiques) = 1 − (365/365) × (364/365) × … × ((365 − n + 1)/365).</p>
+                <p id="prob" class="metric"></p>
+                <p>Le seuil de 50 % est franchi à 23 personnes.</p><svg id="graph" viewBox="0 0 600 290" role="img"
+                    aria-label="Graphique de la probabilité théorique selon le nombre de personnes"></svg>
+            </details>
+        </section>
+        <footer>Modèle simplifié : 365 jours équiprobables, sans années bissextiles. Les dates sont fictives.</footer>
+    </main>
+    <script>
+        const $ = id => document.getElementById(id); let n = 23, group = []; const randomDay = () => Math.floor(Math.random() * 365); const probability = k => { let q = 1; for (let i = 0; i < k; i++)q *= 1 - i / 365; return 1 - q }; const percent = x => (100 * x).toLocaleString('fr-CA', { maximumFractionDigits: 2 }) + ' %'; const dateFormat = new Intl.DateTimeFormat('fr-CA', { day: 'numeric', month: 'short', timeZone: 'UTC' }); const dateLabel = d => dateFormat.format(new Date(Date.UTC(2025, 0, 1 + d)));
+        function render() { const counts = new Map(); for (const d of group) counts.set(d, (counts.get(d) || 0) + 1); const matches = [...counts.values()].filter(c => c > 1).length; $('people').replaceChildren(...group.map((d, i) => { const el = document.createElement('div'); const match = counts.get(d) > 1; el.className = 'person' + (match ? ' match' : ''); const small = document.createElement('small'); small.textContent = 'Personne ' + (i + 1); el.append(small, document.createTextNode(dateLabel(d) + (match ? ' ★' : ''))); return el })); $('status').textContent = group.length + ' / ' + n + ' personnes · ' + (matches ? matches + ' date(s) commune(s) !' : 'Aucune date commune'); $('add').disabled = group.length >= n; }
+        function setSize(v) { n = Math.max(2, Math.min(100, Math.round(Number(v) || 2))); $('size').value = n; $('slider').value = n; group = []; render(); $('result').textContent = 'Aucune simulation pour cette taille de groupe.'; $('fill').style.width = '0%'; drawTheory(); }
+        $('size').addEventListener('change', e => setSize(e.target.value)); $('slider').addEventListener('input', e => setSize(e.target.value)); $('generate').onclick = () => { group = Array.from({ length: n }, randomDay); render() }; $('add').onclick = () => { if (group.length < n) { group.push(randomDay()); render() } }; $('clear').onclick = () => { group = []; render() };
+        function hasMatch(k) { const seen = new Set(); for (let i = 0; i < k; i++) { const d = randomDay(); if (seen.has(d)) return true; seen.add(d) } return false }
+        $('simulate').onclick = () => { const total = Number($('trials').value); let hits = 0; for (let i = 0; i < total; i++)if (hasMatch(n)) hits++; $('result').textContent = hits.toLocaleString('fr-CA') + ' groupes sur ' + total.toLocaleString('fr-CA') + ' (' + n + ' personnes chacun) : ' + percent(hits / total); $('fill').style.width = 100 * hits / total + '%'; };
+        function drawTheory() { $('prob').textContent = 'Pour ' + n + ' personnes : ' + percent(probability(n)); const x = k => 50 + 530 * k / 100, y = p => 245 - 220 * p; let s = ''; for (let p = 0; p <= 1.001; p += .25) { s += `<line x1="50" y1="${y(p)}" x2="580" y2="${y(p)}" stroke="#dce4ee"/><text x="43" y="${y(p) + 4}" text-anchor="end" font-size="12">${Math.round(p * 100)} %</text>` } for (let k = 0; k <= 100; k += 20)s += `<text x="${x(k)}" y="265" text-anchor="middle" font-size="12">${k}</text>`; s += `<path d="M50 25 V245 H580" fill="none" stroke="#526078"/><path d="${Array.from({ length: 101 }, (_, k) => (k ? 'L' : 'M') + x(k) + ' ' + y(probability(k))).join(' ')}" fill="none" stroke="#2359a0" stroke-width="3"/><line x1="${x(23)}" x2="${x(23)}" y1="245" y2="${y(probability(23))}" stroke="#b45309" stroke-dasharray="5 4"/><circle cx="${x(n)}" cy="${y(probability(n))}" r="5" fill="#17816c"/><text x="315" y="285" text-anchor="middle" font-size="13">Nombre de personnes</text>`; $('graph').innerHTML = s; }
+        render(); drawTheory();
+    </script>
+</body>
+
+</html>

@@ -8,6 +8,22 @@ const jeux = [
     disponible: true,
   },
   {
+    titre: "Monty Hall",
+    dossier: "monty-hall",
+    icone: "🚪",
+    categorie: "Probabilités",
+    description: "Vaut-il mieux changer de porte ?",
+    disponible: true,
+  },
+  {
+    titre: 'Le paradoxe des anniversaires',
+    dossier: 'anniversaires',
+    icone: '🎂',
+    categorie: 'Probabilités',
+    description: 'Combien de personnes faut-il réunir pour que deux d’entre elles partagent la même date d’anniversaire ?',
+    disponible: true
+  },
+  {
     titre: "La roulette",
     dossier: "roulette",
     icone: "🎡",
@@ -30,14 +46,6 @@ const jeux = [
     categorie: "Stratégie",
     description: "Découvrez les stratégies gagnantes du jeu de Nim.",
     disponible: false,
-  },
-  {
-    titre: "Monty Hall",
-    dossier: "monty-hall",
-    icone: "🚪",
-    categorie: "Probabilités",
-    description: "Vaut-il mieux changer de porte ?",
-    disponible: true,
   },
   {
     titre: "Shut the Box",
