@@ -1,1 +1,297 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>À venir</title><link rel="stylesheet" href="../style.css"><main class="wrap"><h1>Activité à venir</h1><a href="../">Retour au catalogue</a></main></html>
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>SET – Le défi des 12 cartes</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #f3f5f9;
+            color: #172b49;
+            font: 16px system-ui, sans-serif
+        }
+
+        header {
+            background: #172b49;
+            color: white;
+            padding: 24px max(20px, calc((100% - 960px)/2))
+        }
+
+        header a {
+            color: #c5d9f5;
+            text-decoration: none
+        }
+
+        h1 {
+            margin: 12px 0 4px
+        }
+
+        header p {
+            margin: 0
+        }
+
+        main {
+            max-width: 960px;
+            margin: 24px auto;
+            padding: 0 16px
+        }
+
+        section {
+            background: white;
+            border: 1px solid #dce2ec;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 18px
+        }
+
+        h2 {
+            margin: 0 0 12px;
+            font-size: 1.25rem
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px
+        }
+
+        button,
+        select {
+            font: inherit;
+            border-radius: 8px;
+            padding: 10px 14px;
+            border: 1px solid #c4cfdd;
+            background: white;
+            color: #172b49
+        }
+
+        button {
+            cursor: pointer
+        }
+
+        button.primary {
+            background: #2359a0;
+            color: white;
+            border-color: #2359a0
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: default
+        }
+
+        button:focus-visible,
+        select:focus-visible {
+            outline: 3px solid #e3a52b;
+            outline-offset: 2px
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin: 16px 0
+        }
+
+        .tile {
+            position: relative;
+            padding: 4px;
+            aspect-ratio: 1.45;
+            background: white;
+            border: 2px solid #cbd3df;
+            box-shadow: 0 2px 4px #172b4912;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 0
+        }
+
+        .tile img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            pointer-events: none
+        }
+
+        .tile {
+            aspect-ratio: 0.72
+        }
+
+        .tile.selected img,
+        .tile.highlight img {
+            opacity: .94
+        }
+
+        .number {
+            z-index: 1;
+            background: white;
+            border-radius: 4px;
+            padding: 1px 4px
+        }
+
+        .tile.selected {
+            border-color: #2359a0;
+            background: #eaf2ff;
+            box-shadow: 0 0 0 2px #2359a0
+        }
+
+        .tile.highlight {
+            border-color: #d97706;
+            background: #fff3d9;
+            box-shadow: 0 0 0 2px #d97706
+        }
+
+        .number {
+            position: absolute;
+            top: 3px;
+            left: 6px;
+            font-size: 11px;
+            color: #64748b
+        }
+
+        .status {
+            min-height: 26px;
+            font-weight: 600
+        }
+
+        .good {
+            color: #08774e
+        }
+
+        .bad {
+            color: #b42318
+        }
+
+        .solutions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px
+        }
+
+        .solutions button.active {
+            background: #fff3d9;
+            border-color: #d97706
+        }
+
+        .muted {
+            color: #526078;
+            font-size: .9rem
+        }
+
+        details {
+            margin-top: 12px
+        }
+
+        summary {
+            cursor: pointer;
+            font-weight: 600
+        }
+
+        @media(max-width:550px) {
+            section {
+                padding: 12px
+            }
+
+            .board {
+                gap: 6px
+            }
+
+            .tile {
+                padding: 1px;
+                aspect-ratio: 0.72
+            }
+
+            .number {
+                font-size: 9px;
+                left: 3px
+            }
+
+            button,
+            select {
+                padding: 8px
+            }
+
+            header {
+                padding: 20px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header><a href="../">← Retour au portail</a>
+        <h1>SET – Le défi des 12 cartes</h1>
+        <p>Observez, comparez et trouvez les SET.</p>
+    </header>
+    <main>
+        <section>
+            <h2>Configurer le défi</h2>
+            <div class="controls"><label for="target">Nombre de SET :</label><select id="target"></select><button
+                    class="primary" id="new">Nouvelle grille</button></div>
+            <p class="muted">Chaque grille contient exactement le nombre de SET choisi. Les cartes restent en place
+                pendant la recherche.</p>
+        </section>
+        <section>
+            <h2 id="progress">SET trouvés : 0</h2>
+            <div id="board" class="board" aria-label="Grille de douze cartes"></div>
+            <div id="status" class="status" role="status" aria-live="polite"></div>
+            <div class="controls"><button id="clear">Effacer la sélection</button><button id="reveal">Afficher la
+                    solution</button><button id="export" class="primary">Télécharger la grille
+                    (PNG)</button><label><input type="checkbox" id="numbered" checked> Numéroter les cartes
+                    exportées</label></div>
+            <div id="solution" hidden>
+                <h2 style="margin-top:20px">Tous les SET</h2>
+                <p class="muted">Cliquez sur un SET pour mettre ses trois cartes en évidence.</p>
+                <div id="solutions" class="solutions"></div>
+            </div>
+        </section>
+        <section>
+            <h2>Règles du jeu</h2>
+            <p>Trois cartes forment un SET si, pour chacune des quatre caractéristiques, les trois valeurs sont toutes
+                identiques ou toutes différentes.</p>
+            <p>Les quatre caractéristiques sont le nombre, la forme, la couleur et le remplissage des symboles.</p>
+            <details>
+                <summary>Astuce</summary>
+                <p>Pour deux cartes distinctes, il existe une seule troisième carte qui complète le SET.</p>
+            </details>
+        </section>
+    </main>
+    <script>
+        const deck = Array.from({ length: 81 }, (_, i) => [Math.floor(i / 27), Math.floor(i / 9) % 3, Math.floor(i / 3) % 3, i % 3]);
+        const isSet = (a, b, c) => a.every((v, i) => (v + b[i] + c[i]) % 3 === 0);
+        function allSets(hand) { const out = []; for (let i = 0; i < 10; i++)for (let j = i + 1; j < 11; j++)for (let k = j + 1; k < 12; k++)if (isSet(hand[i], hand[j], hand[k])) out.push([i, j, k]); return out }
+        function sample() { const a = deck.slice(); for (let i = 0; i < 12; i++) { const j = i + Math.floor(Math.random() * (81 - i));[a[i], a[j]] = [a[j], a[i]] } return a.slice(0, 12) }
+        const $ = id => document.getElementById(id); let hand = [], sets = [], selected = [], found = new Set(), highlight = [], generation = 0, shown = false;
+        for (let i = 0; i <= 6; i++)$('target').add(new Option(i, i)); $('target').value = '3';
+        function imagePath(c) { return `images/${27 * c[0] + 9 * c[3] + 3 * c[1] + c[2]}.png` }
+        function cardSVG(c, i) { return `<img src="${imagePath(c)}" alt="" draggable="false">` }
+        async function exportGrid() {
+            if (hand.length !== 12) return;
+            const snapshot = hand.slice(), numbered = $('numbered').checked, count = allSets(snapshot).length;
+            $('export').disabled = true;
+            try {
+                const imgs = await Promise.all(snapshot.map(c => new Promise((resolve, reject) => { const im = new Image(); im.onload = () => resolve(im); im.onerror = reject; im.src = imagePath(c) })));
+                const w = 420, h = 620, gap = 30, margin = 40, label = numbered ? 45 : 0;
+                const canvas = document.createElement('canvas'); canvas.width = 2 * margin + 4 * w + 3 * gap; canvas.height = 2 * margin + 3 * (h + label) + 2 * gap;
+                const ctx = canvas.getContext('2d'); ctx.fillStyle = 'white'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.imageSmoothingQuality = 'high';
+                imgs.forEach((im, i) => { const x = margin + (i % 4) * (w + gap), y = margin + Math.floor(i / 4) * (h + label + gap); const scale = Math.min(w / im.naturalWidth, h / im.naturalHeight), iw = im.naturalWidth * scale, ih = im.naturalHeight * scale; ctx.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); if (numbered) { ctx.fillStyle = '#172b49'; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(i + 1), x + w / 2, y + h + label / 2) } });
+                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png')); if (!blob) throw Error('PNG'); const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'grille-set.png'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+            } catch (e) { message('Impossible de télécharger la grille. Vérifiez que les images sont disponibles.', 'bad') } finally { $('export').disabled = false }
+        }
+        $('export').onclick = exportGrid;
+        function message(t, cls = '') { $('status').textContent = t; $('status').className = 'status ' + cls }
+        function render() { $('progress').textContent = `SET trouvés : ${found.size} / ${sets.length}`; $('board').replaceChildren(); hand.forEach((c, i) => { const b = document.createElement('button'); b.className = 'tile' + (selected.includes(i) ? ' selected' : '') + (highlight.includes(i) ? ' highlight' : ''); b.setAttribute('aria-pressed', selected.includes(i)); b.setAttribute('aria-label', `Carte ${i + 1} : ${c[0] + 1}, ${['rouge', 'vert', 'violet'][c[1]]}, ${['losange', 'ovale', 'ondulé'][c[2]]}, ${['vide', 'hachuré', 'plein'][c[3]]}`); b.innerHTML = `<span class="number">${i + 1}</span>` + cardSVG(c, i); b.onclick = () => choose(i); $('board').append(b) }); $('solution').hidden = !shown; $('reveal').textContent = shown ? 'Masquer la solution' : 'Afficher la solution'; $('solutions').replaceChildren(); if (shown) { if (!sets.length) $('solutions').textContent = 'Cette grille ne contient aucun SET.'; sets.forEach((s, i) => { const b = document.createElement('button'); b.textContent = `SET ${i + 1} : ${s.map(x => x + 1).join(' – ')}`; if (s.every(x => highlight.includes(x))) b.className = 'active'; b.onclick = () => { selected = []; highlight = s; render(); message('Solution : cartes ' + s.map(x => x + 1).join(', ')) }; $('solutions').append(b) }) } }
+        function choose(i) { highlight = []; if (selected.length === 3) selected = []; if (selected.includes(i)) { selected = selected.filter(x => x !== i); message('') } else { selected.push(i); message(''); if (selected.length === 3) { const key = selected.slice().sort((a, b) => a - b).join(','); if (isSet(...selected.map(x => hand[x]))) { if (found.has(key)) message('Ce SET a déjà été trouvé.', 'good'); else { found.add(key); message(found.size === sets.length ? 'Bravo ! Tous les SET ont été trouvés.' : 'Bravo ! C’est un SET.', 'good') } } else message('Ces trois cartes ne forment pas un SET.', 'bad') } } render() }
+        function generate() { const token = ++generation, target = Number($('target').value); $('new').disabled = true; $('target').disabled = true; message('Recherche d’une grille…'); let attempts = 0; function batch() { if (token !== generation) return; for (let i = 0; i < 500; i++) { const h = sample(), s = allSets(h); attempts++; if (s.length === target) { hand = h; sets = s; selected = []; found = new Set(); highlight = []; shown = false; render(); message(target === 0 ? 'Défi : vérifiez qu’aucun SET n’est possible.' : 'Sélectionnez trois cartes.'); $('new').disabled = false; $('target').disabled = false; return } } if (attempts >= 200000) { message('Aucune grille trouvée. Réessayez.', 'bad'); $('new').disabled = false; $('target').disabled = false; return } setTimeout(batch, 0) } batch() }
+        $('new').onclick = generate; $('target').onchange = generate; $('clear').onclick = () => { selected = []; highlight = []; message(''); render() }; $('reveal').onclick = () => { shown = !shown; highlight = []; selected = []; message(''); render() }; generate();
+    </script>
+</body>
+
+</html>

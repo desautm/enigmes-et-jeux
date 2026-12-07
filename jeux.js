@@ -1,48 +1,231 @@
 const themes = [
-  {id:'probabilites', titre:'Probabilités', icone:'🎲', description:'Hasard, simulations et espérance mathématique.'},
-  {id:'combinatoire', titre:'Combinatoire', icone:'🃏', description:'Dénombrement, arrangements et configurations.'},
-  {id:'logique', titre:'Logique et déduction', icone:'🧩', description:'Indices, raisonnement et résolution d’énigmes.'},
-  {id:'strategie', titre:'Jeux de stratégie', icone:'♟️', description:'Décisions, positions gagnantes et stratégies optimales.'},
-  {id:'geometrie', titre:'Géométrie et pavages', icone:'📐', description:'Formes, symétries et défis spatiaux.'},
-  {id:'nombres', titre:'Nombres et magie mathématique', icone:'🔢', description:'Algorithmes, régularités et tours surprenants.'}
+  {
+    id: "probabilites",
+    titre: "Probabilités",
+    icone: "🎲",
+    description: "Hasard, simulations et espérance mathématique.",
+  },
+  {
+    id: "combinatoire",
+    titre: "Combinatoire",
+    icone: "🃏",
+    description: "Dénombrement, arrangements et configurations.",
+  },
+  {
+    id: "logique",
+    titre: "Logique et déduction",
+    icone: "🧩",
+    description: "Indices, raisonnement et résolution d’énigmes.",
+  },
+  {
+    id: "strategie",
+    titre: "Jeux de stratégie",
+    icone: "♟️",
+    description: "Décisions, positions gagnantes et stratégies optimales.",
+  },
+  {
+    id: "geometrie",
+    titre: "Géométrie et pavages",
+    icone: "📐",
+    description: "Formes, symétries et défis spatiaux.",
+  },
+  {
+    id: "nombres",
+    titre: "Nombres et magie mathématique",
+    icone: "🔢",
+    description: "Algorithmes, régularités et tours surprenants.",
+  },
 ];
 const jeux = [
-  {titre:'Blackjack', url:'https://blackjack-labo.onrender.com/', icone:'♠️', categorie:'Probabilités', theme:'probabilites', description:'Explorez les probabilités et les stratégies du blackjack.', disponible:true},
-  {titre:'La roulette', dossier:'roulette', icone:'🎡', categorie:'Probabilités', theme:'probabilites', description:'Faites tourner la roue et observez les gains et les pertes.', disponible:true},
-  {titre:'Monty Hall', dossier:'monty-hall', icone:'🚪', categorie:'Probabilités', theme:'probabilites', description:'Vaut-il mieux changer de porte ? Explorez de 3 à 100 portes.', disponible:true},
-  {titre:'Le paradoxe des anniversaires', dossier:'anniversaires', icone:'🎂', categorie:'Probabilités', theme:'probabilites', description:'Simulez des groupes et explorez la probabilité d’un anniversaire commun.', disponible:true},
-  {titre:'Les dés non transitifs', icone:'🎲', theme:'probabilites', description:'Découvrez des dés qui se battent les uns les autres en cycle.'},
-  {titre:'La marche aléatoire', icone:'👣', theme:'probabilites', description:'Simulez des déplacements au hasard et observez leur distribution.'},
-  {titre:'SET', dossier:'set', icone:'🃏', theme:'combinatoire', description:'Repérez les ensembles de trois cartes.', disponible:false},
-  {titre:'Le triangle de Pascal', icone:'🔺', theme:'combinatoire', description:'Explorez les chemins, les coefficients et les motifs du triangle.'},
-  {titre:'Permutations et anagrammes', icone:'🔤', theme:'combinatoire', description:'Construisez et dénombrez les arrangements de lettres.'},
-  {titre:'Logigrammes', icone:'🗒️', theme:'logique', description:'Croisez les indices pour compléter une grille de déduction.'},
-  {titre:'Nonogrammes', icone:'▦', theme:'logique', description:'Reconstituez une image à partir d’indices numériques.'},
-  {titre:'Break the Code', icone:'🔐', theme:'logique', description:'Retrouvez un code secret à partir d’indices.'},
-  {titre:'Nim', dossier:'nim', icone:'🪙', theme:'strategie', description:'Découvrez les stratégies gagnantes du jeu de Nim.', disponible:false},
-  {titre:'Shut the Box', dossier:'shut-the-box', icone:'🎲', theme:'strategie', description:'Fermez les cases en utilisant les résultats des dés.', disponible:false},
-  {titre:'Les tours de Hanoï', icone:'🗼', theme:'strategie', description:'Déplacez les disques en un minimum de coups.'},
-  {titre:'Dominos et trominos', icone:'🁣', theme:'geometrie', description:'Recouvrez des échiquiers et explorez les impossibilités.'},
-  {titre:'Pentominos', icone:'🧩', theme:'geometrie', description:'Assemblez les douze pièces pour former des rectangles.'},
-  {titre:'Le tour des 21 cartes', dossier:'21-cartes', icone:'♠️', theme:'nombres', description:'Explorez les mathématiques derrière un tour de magie.', disponible:false},
-  {titre:'Carrés magiques', icone:'🔢', theme:'nombres', description:'Disposez les nombres pour obtenir des sommes identiques.'},
-  {titre:'La routine de Kaprekar', icone:'🔄', theme:'nombres', description:'Découvrez ce qui se cache derrière le nombre 6174.'}
+  {
+    titre: "Blackjack",
+    url: "https://blackjack-labo.onrender.com/",
+    icone: "♠️",
+    categorie: "Probabilités",
+    theme: "probabilites",
+    description: "Explorez les probabilités et les stratégies du blackjack.",
+    disponible: true,
+  },
+  {
+    titre: "La roulette",
+    dossier: "roulette",
+    icone: "🎡",
+    categorie: "Probabilités",
+    theme: "probabilites",
+    description: "Faites tourner la roue et observez les gains et les pertes.",
+    disponible: true,
+  },
+  {
+    titre: "Monty Hall",
+    dossier: "monty-hall",
+    icone: "🚪",
+    categorie: "Probabilités",
+    theme: "probabilites",
+    description: "Vaut-il mieux changer de porte ? Explorez de 3 à 100 portes.",
+    disponible: true,
+  },
+  {
+    titre: "Le paradoxe des anniversaires",
+    dossier: "anniversaires",
+    icone: "🎂",
+    categorie: "Probabilités",
+    theme: "probabilites",
+    description:
+      "Simulez des groupes et explorez la probabilité d’un anniversaire commun.",
+    disponible: true,
+  },
+  {
+    titre: "Les dés non transitifs",
+    icone: "🎲",
+    theme: "probabilites",
+    description:
+      "Découvrez des dés qui se battent les uns les autres en cycle.",
+  },
+  {
+    titre: "La marche aléatoire",
+    icone: "👣",
+    theme: "probabilites",
+    description:
+      "Simulez des déplacements au hasard et observez leur distribution.",
+  },
+  {
+    titre: "SET",
+    dossier: "set",
+    icone: "🃏",
+    theme: "combinatoire",
+    description: "Observez les cartes et trouvez tous les SET parmi les 12 cartes proposées.",
+    disponible: true,
+  },
+  {
+    titre: "Le triangle de Pascal",
+    icone: "🔺",
+    theme: "combinatoire",
+    description:
+      "Explorez les chemins, les coefficients et les motifs du triangle.",
+  },
+  {
+    titre: "Permutations et anagrammes",
+    icone: "🔤",
+    theme: "combinatoire",
+    description: "Construisez et dénombrez les arrangements de lettres.",
+  },
+  {
+    titre: "Logigrammes",
+    icone: "🗒️",
+    theme: "logique",
+    description: "Croisez les indices pour compléter une grille de déduction.",
+  },
+  {
+    titre: "Nonogrammes",
+    icone: "▦",
+    theme: "logique",
+    description: "Reconstituez une image à partir d’indices numériques.",
+  },
+  {
+    titre: "Break the Code",
+    icone: "🔐",
+    theme: "logique",
+    description: "Retrouvez un code secret à partir d’indices.",
+  },
+  {
+    titre: "Nim",
+    dossier: "nim",
+    icone: "🪙",
+    theme: "strategie",
+    description: "Découvrez les stratégies gagnantes du jeu de Nim.",
+    disponible: false,
+  },
+  {
+    titre: "Shut the Box",
+    dossier: "shut-the-box",
+    icone: "🎲",
+    theme: "strategie",
+    description: "Fermez les cases en utilisant les résultats des dés.",
+    disponible: false,
+  },
+  {
+    titre: "Les tours de Hanoï",
+    icone: "🗼",
+    theme: "strategie",
+    description: "Déplacez les disques en un minimum de coups.",
+  },
+  {
+    titre: "Dominos et trominos",
+    icone: "🁣",
+    theme: "geometrie",
+    description: "Recouvrez des échiquiers et explorez les impossibilités.",
+  },
+  {
+    titre: "Pentominos",
+    icone: "🧩",
+    theme: "geometrie",
+    description: "Assemblez les douze pièces pour former des rectangles.",
+  },
+  {
+    titre: "Le tour des 21 cartes",
+    dossier: "21-cartes",
+    icone: "♠️",
+    theme: "nombres",
+    description: "Explorez les mathématiques derrière un tour de magie.",
+    disponible: false,
+  },
+  {
+    titre: "Carrés magiques",
+    icone: "🔢",
+    theme: "nombres",
+    description: "Disposez les nombres pour obtenir des sommes identiques.",
+  },
+  {
+    titre: "La routine de Kaprekar",
+    icone: "🔄",
+    theme: "nombres",
+    description: "Découvrez ce qui se cache derrière le nombre 6174.",
+  },
 ];
-const catalogue = document.querySelector('#catalogue');
-const navigation = document.querySelector('#themes');
-function element(tag, classe, texte){const el=document.createElement(tag);if(classe)el.className=classe;if(texte!==undefined)el.textContent=texte;return el;}
-for(const theme of themes){
- const groupe=jeux.filter(j=>j.theme===theme.id);
- const lien=element('a','',theme.icone+' '+theme.titre);lien.href='#'+theme.id;navigation.append(lien);
- const section=element('section','theme');section.id=theme.id;
- const titre=element('h2','',theme.icone+' '+theme.titre);titre.append(element('span','theme-count',groupe.filter(j=>j.disponible).length+' disponible(s)'));section.append(titre,element('p','theme-description',theme.description));
- const grille=element('div','grid');
- for(const jeu of [...groupe].sort((a,b)=>Number(!!b.disponible)-Number(!!a.disponible))){
-  const carte=element('article',jeu.disponible?'card':'card future');
-  carte.append(element('span','emoji',jeu.icone),element('span','tag',jeu.categorie||theme.titre),element('h3','',jeu.titre),element('p','',jeu.description));
-  const action=element(jeu.disponible?'a':'span',jeu.disponible?'action':'pending',jeu.disponible?'Ouvrir l’activité':'À venir');
-  if(jeu.disponible)action.href=jeu.url||`./${jeu.dossier}/`;
-  carte.append(action);grille.append(carte);
- }
- section.append(grille);catalogue.append(section);
+const catalogue = document.querySelector("#catalogue");
+const navigation = document.querySelector("#themes");
+function element(tag, classe, texte) {
+  const el = document.createElement(tag);
+  if (classe) el.className = classe;
+  if (texte !== undefined) el.textContent = texte;
+  return el;
+}
+for (const theme of themes) {
+  const groupe = jeux.filter((j) => j.theme === theme.id);
+  const lien = element("a", "", theme.icone + " " + theme.titre);
+  lien.href = "#" + theme.id;
+  navigation.append(lien);
+  const section = element("section", "theme");
+  section.id = theme.id;
+  const titre = element("h2", "", theme.icone + " " + theme.titre);
+  titre.append(
+    element(
+      "span",
+      "theme-count",
+      groupe.filter((j) => j.disponible).length + " disponible(s)",
+    ),
+  );
+  section.append(titre, element("p", "theme-description", theme.description));
+  const grille = element("div", "grid");
+  for (const jeu of [...groupe].sort(
+    (a, b) => Number(!!b.disponible) - Number(!!a.disponible),
+  )) {
+    const carte = element("article", jeu.disponible ? "card" : "card future");
+    carte.append(
+      element("span", "emoji", jeu.icone),
+      element("span", "tag", jeu.categorie || theme.titre),
+      element("h3", "", jeu.titre),
+      element("p", "", jeu.description),
+    );
+    const action = element(
+      jeu.disponible ? "a" : "span",
+      jeu.disponible ? "action" : "pending",
+      jeu.disponible ? "Ouvrir l’activité" : "À venir",
+    );
+    if (jeu.disponible) action.href = jeu.url || `./${jeu.dossier}/`;
+    carte.append(action);
+    grille.append(carte);
+  }
+  section.append(grille);
+  catalogue.append(section);
 }
