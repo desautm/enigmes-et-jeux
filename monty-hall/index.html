@@ -1,1 +1,92 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>À venir</title><link rel="stylesheet" href="../style.css"><main class="wrap"><h1>Activité à venir</h1><a href="../">Retour au catalogue</a></main></html>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Monty Hall — Énigmes, logique et jeux</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#172b49;font:16px system-ui,sans-serif}header{background:#172b49;color:white;padding:24px}header div,main{max-width:900px;margin:auto}header a{color:#c9ddff}h1{margin:12px 0 4px}main{padding:20px}section{background:white;border:1px solid #dce3ed;border-radius:16px;padding:24px;margin-bottom:20px}h2{margin-top:0}button,select{font:inherit;padding:12px 16px;border-radius:8px;border:1px solid #bac7d8}button{background:#2359a0;color:white;cursor:pointer}button:disabled{opacity:.45;cursor:default}button:focus-visible,summary:focus-visible{outline:3px solid #e6a53a;outline-offset:3px}.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}.door{position:relative;min-width:0;height:clamp(130px,28vw,230px);background:#a76c39;border:7px solid #704423;box-shadow:inset 0 0 0 3px #c99560;color:white;font-size:clamp(22px,5vw,38px);font-weight:bold;transition:transform .2s,background .2s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}.door:disabled{opacity:1}.door:not(:disabled):hover{transform:translateY(-4px)}.door.selected{outline:4px solid #2359a0;outline-offset:4px}.door.open{background:#edf2f8;border-color:#b4c2d4;box-shadow:none;color:#172b49}.door small{font-size:12px}.door .symbol{font-size:clamp(32px,7vw,60px)}.actions{display:flex;flex-wrap:wrap;gap:10px}.secondary{background:white;color:#2359a0}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.stat{background:#f4f6fa;border-radius:10px;padding:14px}.stat strong{display:block;font-size:26px}.bar{height:12px;background:#e2e8f0;border-radius:8px;overflow:hidden;margin:10px 0}.bar span{display:block;height:100%;background:#2359a0;transition:width .3s}.switch .bar span{background:#17816c}summary{cursor:pointer;font-weight:bold}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid #ddd}#message{min-height:48px;font-weight:600}footer{text-align:center;color:#64748b;padding:12px}@media(max-width:480px){main{padding:10px}section{padding:16px}.doors{gap:9px}.door{border-width:4px}.stats{gap:8px}.stat{padding:10px}}
+
+.door-config{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}.door-config input{font:inherit;padding:8px;width:85px;border:1px solid #bac7d8;border-radius:8px}.doors.compact{grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:8px}.compact .door{height:82px;border-width:3px;padding:4px;gap:2px}.compact .door .symbol{font-size:24px}.compact .door small{font-size:10px}.compact .door.selected{outline-offset:1px;outline-width:2px}.compact .door.open:not(.selected){opacity:.65}.door-config input:focus-visible{outline:3px solid #e6a53a}.compact .door small:last-child{font-size:9px}
+</style></head><body><header><div><a href="../">← Retour au portail</a><h1>Le paradoxe de Monty Hall</h1><div>Énigmes, logique et jeux · Probabilités</div></div></header><main><section><h2>À vous de jouer !</h2><div class="door-config"><label for="doorCount">Nombre de portes (3 à 100)</label><input id="doorCount" type="number" min="3" max="100" step="1" value="3" required><button id="apply">Appliquer</button></div><p id="rules"></p><p>Changer le nombre de portes réinitialise la partie et les statistiques.</p><p id="message" role="status" aria-live="polite"></p><div class="doors" id="doors"></div><div class="actions"><button id="stay" hidden>Conserver ma porte</button><button id="change" hidden>Changer de porte</button><button id="next" hidden>Nouvelle partie</button></div></section><section><h2>Vos résultats</h2><div class="stats" id="manual"></div><p id="total"></p><button class="secondary" id="reset">Réinitialiser les statistiques</button></section><section><h2>Simulation automatique</h2><p>Comparez les deux stratégies sur les mêmes parties aléatoires. Chaque simulation repart de zéro.</p><div class="actions"><label for="count">Nombre de parties</label><select id="count"><option>10</option><option>100</option><option selected>1000</option><option>10000</option></select><button id="simulate">Simuler</button></div><div id="sim" class="stats" style="margin-top:16px" aria-live="polite"></div></section><section><details><summary>Découvrir l’explication mathématique</summary><div id="explanation"><p>Au départ, la probabilité de choisir la voiture est de 1/3. La probabilité de choisir une chèvre est de 2/3.</p><table><thead><tr><th>Choix initial</th><th>Conserver</th><th>Changer</th></tr></thead><tbody><tr><td>Voiture (1/3)</td><td>Gagné</td><td>Perdu</td></tr><tr><td>Chèvre (2/3)</td><td>Perdu</td><td>Gagné</td></tr></tbody></table><p>Lorsque le choix initial est une chèvre, l’animateur est obligé d’ouvrir l’autre porte contenant une chèvre. La voiture se trouve donc derrière la seule autre porte fermée.</p><p><strong>Conserver : 1/3 ≈ 33,3 %.<br>Changer : 2/3 ≈ 66,7 %.</strong></p><p>Changer double la probabilité de gagner, sans garantir la victoire à chaque partie.</p></div></details></section></main><footer>Cégep Saint-Jean-sur-Richelieu · Application pédagogique</footer><script>
+const $ = id => document.getElementById(id);
+const random = n => Math.floor(Math.random() * n);
+let doorCount = 3;
+let prize, chosen, remaining, final, phase;
+const emptyStats = () => ({stay:{n:0,w:0}, change:{n:0,w:0}});
+let stats = emptyStats();
+function newGame() {
+    prize = random(doorCount);
+    chosen = remaining = final = -1;
+    phase = 0;
+    render();
+}
+function choose(i) {
+    if (phase !== 0) return;
+    chosen = i;
+    // If the initial choice is correct, keep a random goat door closed.
+    remaining = prize === chosen ? random(doorCount - 1) : prize;
+    if (prize === chosen && remaining >= chosen) remaining++;
+    phase = 1;
+    render();
+}
+function finish(change) {
+    if (phase !== 1) return;
+    final = change ? remaining : chosen;
+    const s = stats[change ? 'change' : 'stay'];
+    s.n++;
+    s.w += Number(final === prize);
+    phase = 2;
+    render();
+    updateStats();
+}
+function render() {
+    const root = $('doors');
+    root.replaceChildren();
+    root.classList.toggle('compact', doorCount > 6);
+    for (let i = 0; i < doorCount; i++) {
+        const b = document.createElement('button');
+        const opened = phase > 0 && i !== chosen && i !== remaining;
+        const visible = phase === 2 || opened;
+        const selected = i === (phase === 2 ? final : chosen);
+        b.className = 'door' + (visible ? ' open' : '') + (selected ? ' selected' : '');
+        b.disabled = phase !== 0;
+        b.setAttribute('aria-label', `Porte ${i+1}${visible ? (i===prize?', voiture':', chèvre') : ''}${selected?', votre choix':''}`);
+        b.innerHTML = `<small>Porte ${i+1}</small><span class="symbol">${visible ? (i===prize?'🚗':'🐐') : i+1}</span><small>${selected?'Votre choix':opened?'Ouverte':phase===1?'Autre choix':'&nbsp;'}</small>`;
+        b.onclick = () => choose(i);
+        root.append(b);
+    }
+    $('message').textContent = phase===0 ? 'Choisissez une porte.' : phase===1 ? `L’animateur ouvre ${doorCount-2} porte(s). Il reste les portes ${chosen+1} et ${remaining+1}. Voulez-vous conserver ou changer votre choix ?` : final===prize ? 'Bravo ! Vous avez gagné la voiture.' : `Vous avez choisi une chèvre. La voiture était derrière la porte ${prize+1}.`;
+    $('stay').hidden = $('change').hidden = phase !== 1;
+    $('next').hidden = phase !== 2;
+}
+const percent = p => p.toLocaleString('fr-CA',{maximumFractionDigits:2}) + ' %';
+function card(label,s,cls) {
+    const p = s.n ? 100*s.w/s.n : 0;
+    return `<div class="stat ${cls}">${label}<strong>${s.n?percent(p):'—'}</strong><div class="bar"><span style="width:${p}%"></span></div>${s.w} victoire(s) / ${s.n} partie(s)</div>`;
+}
+function updateStats() {
+    $('manual').innerHTML = card('Conserver',stats.stay,'') + card('Changer',stats.change,'switch');
+    $('total').textContent = `Total : ${stats.stay.n+stats.change.n} partie(s) avec ${doorCount} portes.`;
+}
+function updateRules() {
+    $('rules').textContent = `Une voiture, ${doorCount-1} chèvres. L’animateur connaît leur emplacement et ouvre ${doorCount-2} porte(s) cachant des chèvres, en laissant votre porte et une autre fermées.`;
+    $('explanation').innerHTML = `<p>La probabilité de choisir initialement la voiture est de 1/${doorCount}. Celle de choisir une chèvre est de ${doorCount-1}/${doorCount}.</p><table><thead><tr><th>Choix initial</th><th>Conserver</th><th>Changer</th></tr></thead><tbody><tr><td>Voiture (1/${doorCount})</td><td>Gagné</td><td>Perdu</td></tr><tr><td>Chèvre (${doorCount-1}/${doorCount})</td><td>Perdu</td><td>Gagné</td></tr></tbody></table><p>Si le choix initial est une chèvre, l’animateur doit laisser la voiture derrière l’autre porte fermée.</p><p><strong>Conserver : 1/${doorCount} ≈ ${percent(100/doorCount)}.<br>Changer : ${doorCount-1}/${doorCount} ≈ ${percent(100*(doorCount-1)/doorCount)}.</strong></p><p>Changer multiplie par ${doorCount-1} la probabilité de gagner.</p>`;
+}
+$('apply').onclick = () => {
+    const input = $('doorCount');
+    if (!input.checkValidity() || input.value === '') { input.reportValidity(); return; }
+    const n = Number(input.value);
+    if (!Number.isInteger(n) || n<3 || n>100 || n===doorCount) return;
+    doorCount = n;
+    stats = emptyStats();
+    $('sim').replaceChildren();
+    updateRules(); newGame(); updateStats();
+};
+$('doorCount').addEventListener('keydown', e => {if(e.key==='Enter') $('apply').click();});
+$('stay').onclick = () => finish(false);
+$('change').onclick = () => finish(true);
+$('next').onclick = newGame;
+$('reset').onclick = () => {stats=emptyStats();updateStats();};
+$('simulate').onclick = () => {
+    const n = Number($('count').value);
+    let w = 0;
+    for (let i=0;i<n;i++) if(random(doorCount)===random(doorCount)) w++;
+    $('sim').innerHTML = card('Conserver',{n,w},'') + card('Changer',{n,w:n-w},'switch');
+};
+updateRules(); newGame(); updateStats();
+</script></body></html>
