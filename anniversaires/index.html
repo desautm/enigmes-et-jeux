@@ -149,6 +149,17 @@
             height: auto
         }
 
+        #graph {
+            touch-action: none;
+            cursor: crosshair;
+            user-select: none
+        }
+
+        #graph:focus-visible {
+            outline: 3px solid #d97706;
+            outline-offset: 3px
+        }
+
         details summary {
             cursor: pointer;
             font-weight: 700
@@ -216,8 +227,11 @@
                     complément.</p>
                 <p>P(au moins deux anniversaires identiques) = 1 − (365/365) × (364/365) × … × ((365 − n + 1)/365).</p>
                 <p id="prob" class="metric"></p>
-                <p>Le seuil de 50 % est franchi à 23 personnes.</p><svg id="graph" viewBox="0 0 600 290" role="img"
-                    aria-label="Graphique de la probabilité théorique selon le nombre de personnes"></svg>
+                <p>Le seuil de 50 % est franchi à 23 personnes.</p>
+                <p class="muted">Cliquez ou glissez sur le graphique pour déplacer le point. Au clavier, utilisez les
+                    flèches gauche et droite.</p><svg id="graph" viewBox="0 0 600 290" tabindex="0" role="slider"
+                    aria-label="Nombre de personnes sur le graphique" aria-valuemin="2" aria-valuemax="100"
+                    aria-valuenow="23"></svg>
             </details>
         </section>
         <footer>Modèle simplifié : 365 jours équiprobables, sans années bissextiles. Les dates sont fictives.</footer>
@@ -225,11 +239,17 @@
     <script>
         const $ = id => document.getElementById(id); let n = 23, group = []; const randomDay = () => Math.floor(Math.random() * 365); const probability = k => { let q = 1; for (let i = 0; i < k; i++)q *= 1 - i / 365; return 1 - q }; const percent = x => (100 * x).toLocaleString('fr-CA', { maximumFractionDigits: 2 }) + ' %'; const dateFormat = new Intl.DateTimeFormat('fr-CA', { day: 'numeric', month: 'short', timeZone: 'UTC' }); const dateLabel = d => dateFormat.format(new Date(Date.UTC(2025, 0, 1 + d)));
         function render() { const counts = new Map(); for (const d of group) counts.set(d, (counts.get(d) || 0) + 1); const matches = [...counts.values()].filter(c => c > 1).length; $('people').replaceChildren(...group.map((d, i) => { const el = document.createElement('div'); const match = counts.get(d) > 1; el.className = 'person' + (match ? ' match' : ''); const small = document.createElement('small'); small.textContent = 'Personne ' + (i + 1); el.append(small, document.createTextNode(dateLabel(d) + (match ? ' ★' : ''))); return el })); $('status').textContent = group.length + ' / ' + n + ' personnes · ' + (matches ? matches + ' date(s) commune(s) !' : 'Aucune date commune'); $('add').disabled = group.length >= n; }
-        function setSize(v) { n = Math.max(2, Math.min(100, Math.round(Number(v) || 2))); $('size').value = n; $('slider').value = n; group = []; render(); $('result').textContent = 'Aucune simulation pour cette taille de groupe.'; $('fill').style.width = '0%'; drawTheory(); }
+        function setSize(v) { const next = Math.max(2, Math.min(100, Math.round(Number(v) || 2))); if (next === n) { $('size').value = n; return } n = next; $('size').value = n; $('slider').value = n; group = []; render(); $('result').textContent = 'Aucune simulation pour cette taille de groupe.'; $('fill').style.width = '0%'; drawTheory(); }
         $('size').addEventListener('change', e => setSize(e.target.value)); $('slider').addEventListener('input', e => setSize(e.target.value)); $('generate').onclick = () => { group = Array.from({ length: n }, randomDay); render() }; $('add').onclick = () => { if (group.length < n) { group.push(randomDay()); render() } }; $('clear').onclick = () => { group = []; render() };
         function hasMatch(k) { const seen = new Set(); for (let i = 0; i < k; i++) { const d = randomDay(); if (seen.has(d)) return true; seen.add(d) } return false }
         $('simulate').onclick = () => { const total = Number($('trials').value); let hits = 0; for (let i = 0; i < total; i++)if (hasMatch(n)) hits++; $('result').textContent = hits.toLocaleString('fr-CA') + ' groupes sur ' + total.toLocaleString('fr-CA') + ' (' + n + ' personnes chacun) : ' + percent(hits / total); $('fill').style.width = 100 * hits / total + '%'; };
-        function drawTheory() { $('prob').textContent = 'Pour ' + n + ' personnes : ' + percent(probability(n)); const x = k => 50 + 530 * k / 100, y = p => 245 - 220 * p; let s = ''; for (let p = 0; p <= 1.001; p += .25) { s += `<line x1="50" y1="${y(p)}" x2="580" y2="${y(p)}" stroke="#dce4ee"/><text x="43" y="${y(p) + 4}" text-anchor="end" font-size="12">${Math.round(p * 100)} %</text>` } for (let k = 0; k <= 100; k += 20)s += `<text x="${x(k)}" y="265" text-anchor="middle" font-size="12">${k}</text>`; s += `<path d="M50 25 V245 H580" fill="none" stroke="#526078"/><path d="${Array.from({ length: 101 }, (_, k) => (k ? 'L' : 'M') + x(k) + ' ' + y(probability(k))).join(' ')}" fill="none" stroke="#2359a0" stroke-width="3"/><line x1="${x(23)}" x2="${x(23)}" y1="245" y2="${y(probability(23))}" stroke="#b45309" stroke-dasharray="5 4"/><circle cx="${x(n)}" cy="${y(probability(n))}" r="5" fill="#17816c"/><text x="315" y="285" text-anchor="middle" font-size="13">Nombre de personnes</text>`; $('graph').innerHTML = s; }
+        function drawTheory() { $('prob').textContent = 'Pour ' + n + ' personnes : ' + percent(probability(n)); const x = k => 50 + 530 * k / 100, y = p => 245 - 220 * p; let s = ''; for (let p = 0; p <= 1.001; p += .25) { s += `<line x1="50" y1="${y(p)}" x2="580" y2="${y(p)}" stroke="#dce4ee"/><text x="43" y="${y(p) + 4}" text-anchor="end" font-size="12">${Math.round(p * 100)} %</text>` } for (let k = 0; k <= 100; k += 20)s += `<text x="${x(k)}" y="265" text-anchor="middle" font-size="12">${k}</text>`; s += `<path d="M50 25 V245 H580" fill="none" stroke="#526078"/><path d="${Array.from({ length: 101 }, (_, k) => (k ? 'L' : 'M') + x(k) + ' ' + y(probability(k))).join(' ')}" fill="none" stroke="#2359a0" stroke-width="3"/><line x1="${x(23)}" x2="${x(23)}" y1="245" y2="${y(probability(23))}" stroke="#b45309" stroke-dasharray="5 4"/><path d="M50 ${y(probability(n))} H${x(n)} V245" fill="none" stroke="#17816c" stroke-dasharray="4 4"/><circle cx="${x(n)}" cy="${y(probability(n))}" r="7" fill="#17816c" stroke="white" stroke-width="2"/><text x="315" y="285" text-anchor="middle" font-size="13">Nombre de personnes</text>`; $('graph').innerHTML = s; $('graph').setAttribute('aria-valuenow', n); $('graph').setAttribute('aria-valuetext', n + ' personnes : ' + percent(probability(n))); }
+        const graph = $('graph'); let activePointer = null;
+        function movePoint(e) { const matrix = graph.getScreenCTM(); if (!matrix) return; const pt = graph.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const local = pt.matrixTransform(matrix.inverse()); setSize((local.x - 50) * 100 / 530); }
+        graph.addEventListener('pointerdown', e => { if (activePointer !== null || e.button !== 0) return; activePointer = e.pointerId; graph.setPointerCapture(e.pointerId); movePoint(e); });
+        graph.addEventListener('pointermove', e => { if (e.pointerId === activePointer) movePoint(e); });
+        for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) graph.addEventListener(event, e => { if (e.pointerId === activePointer) activePointer = null; });
+        graph.addEventListener('keydown', e => { const values = { ArrowLeft: n - 1, ArrowDown: n - 1, ArrowRight: n + 1, ArrowUp: n + 1, Home: 2, End: 100 }; if (Object.hasOwn(values, e.key)) { e.preventDefault(); setSize(values[e.key]); } });
         render(); drawTheory();
     </script>
 </body>
