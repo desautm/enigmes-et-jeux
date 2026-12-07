@@ -1,13 +1,5 @@
 const jeux = [
   {
-    titre: "Blackjack",
-    url: "https://blackjack-labo.onrender.com/",
-    icone: "♠️",
-    categorie: "Probabilités",
-    description: "Explorez les probabilités et les stratégies du blackjack.",
-    disponible: true,
-  },
-  {
     titre: "Monty Hall",
     dossier: "monty-hall",
     icone: "🚪",
@@ -29,6 +21,14 @@ const jeux = [
     icone: "🎡",
     categorie: "Probabilités",
     description: "Faites tourner la roue et observez les gains et les pertes.",
+    disponible: true,
+  },
+  {
+    titre: "Blackjack",
+    url: "https://blackjack-labo.onrender.com/",
+    icone: "♠️",
+    categorie: "Probabilités",
+    description: "Explorez les probabilités et les stratégies du blackjack.",
     disponible: true,
   },
   {
