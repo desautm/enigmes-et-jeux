@@ -158,14 +158,14 @@
                     id="sound" checked> Activer le son</label>
             <div id="result" aria-live="polite">À vous de jouer !</div>
             <div class="legend">
-                <div><span class="dot" style="background:#111"></span>7 cases — perte de la mise</div>
-                <div><span class="dot" style="background:#dfbd88"></span>8 cases — gain de 20 $</div>
-                <div><span class="dot" style="background:white"></span>8 cases — gain de 50 $</div>
-                <div><span class="dot" style="background:#ef7600"></span>1 case — gain de 100 $</div>
+                <div><span class="dot" style="background:#111"></span>7 cases — aucun montant remporté</div>
+                <div><span class="dot" style="background:#dfbd88"></span>8 cases — montant remporté : 20 $</div>
+                <div><span class="dot" style="background:white"></span>8 cases — montant remporté : 50 $</div>
+                <div><span class="dot" style="background:#ef7600"></span>1 case — montant remporté : 100 $</div>
             </div>
             <div class="stats">Nombre de tours : <b id="count">0</b><br>Bilan net : <b id="total">0,00 $</b></div>
             <button class="secondary" id="reset">Réinitialiser</button><small>Simulation pédagogique — argent fictif.
-                Les gains indiqués sont nets.</small>
+                La mise est déduite à chaque tour. Gain net = montant remporté − mise.</small>
         </section>
     </div>
 </main>
@@ -175,7 +175,7 @@
     // The reference has black 4,7,10,13,16,19,22; beige 2,5,...23; white 3,6,...24.
     function tick() { if (!$('sound').checked || !audio) return; let o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime; o.type = 'triangle'; o.frequency.setValueAtTime(950, t); o.frequency.exponentialRampToValueAtTime(220, t + .035); g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .045); o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + .05) }
     function randomIndex() { let a = new Uint32Array(1); do { crypto.getRandomValues(a) } while (a[0] >= 4294967280); return a[0] % 24 }
-    $('spin').onclick = () => { if (busy || !$('bet').reportValidity()) return; let bet = Math.round(Number($('bet').value) * 100) / 100; if (!Number.isFinite(bet) || bet <= 0) return; if ($('sound').checked) { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume() } catch (e) { } } busy = true; $('spin').disabled = $('bet').disabled = $('reset').disabled = true; $('result').textContent = 'La roue tourne…'; let i = randomIndex(), start = angle, target = -Math.PI / 2 - i * step + (Math.random() - .5) * step * .8; let delta = ((target - start) % tau + tau) % tau + tau * 5; let t0 = performance.now(), last = Math.floor(angle / step); function frame(t) { let p = Math.min(1, (t - t0) / 4800); angle = start + delta * (1 - Math.pow(1 - p, 3)); draw(); let k = Math.floor(angle / step); if (k !== last) { tick(); last = k } if (p < 1) { requestAnimationFrame(frame); return } angle %= tau; let gain = i === 0 ? 100 : i % 3 === 0 ? -bet : i % 3 === 1 ? 20 : 50; count++; total = Math.round((total + gain) * 100) / 100; $('count').textContent = count; $('total').textContent = money(total); $('result').textContent = 'Case ' + (i + 1) + ' : ' + (gain < 0 ? '−' + money(-gain) : '+' + money(gain)); $('result').style.color = gain < 0 ? '#a32c25' : '#23703c'; busy = false; $('spin').disabled = $('bet').disabled = $('reset').disabled = false } $('result').style.color = ''; requestAnimationFrame(frame) }; $('reset').onclick = () => { count = total = 0; $('count').textContent = '0'; $('total').textContent = money(0); $('result').textContent = 'À vous de jouer !'; $('result').style.color = ''; angle = -Math.PI / 2 - 17 * step; draw() }; draw();
+    $('spin').onclick = () => { if (busy || !$('bet').reportValidity()) return; let bet = Math.round(Number($('bet').value) * 100) / 100; if (!Number.isFinite(bet) || bet <= 0) return; if ($('sound').checked) { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume() } catch (e) { } } busy = true; $('spin').disabled = $('bet').disabled = $('reset').disabled = true; $('result').textContent = 'La roue tourne…'; let i = randomIndex(), start = angle, target = -Math.PI / 2 - i * step + (Math.random() - .5) * step * .8; let delta = ((target - start) % tau + tau) % tau + tau * 5; let t0 = performance.now(), last = Math.floor(angle / step); function frame(t) { let p = Math.min(1, (t - t0) / 4800); angle = start + delta * (1 - Math.pow(1 - p, 3)); draw(); let k = Math.floor(angle / step); if (k !== last) { tick(); last = k } if (p < 1) { requestAnimationFrame(frame); return } angle %= tau; let payout = i === 0 ? 100 : i % 3 === 0 ? 0 : i % 3 === 1 ? 20 : 50; let gain = Math.round((payout - bet) * 100) / 100; count++; total = Math.round((total + gain) * 100) / 100; $('count').textContent = count; $('total').textContent = money(total); $('result').textContent = 'Case ' + (i + 1) + ' : ' + (gain < 0 ? '−' + money(-gain) : gain > 0 ? '+' + money(gain) : money(0)) + ' (net)'; $('result').style.color = gain < 0 ? '#a32c25' : gain > 0 ? '#23703c' : '#555'; busy = false; $('spin').disabled = $('bet').disabled = $('reset').disabled = false } $('result').style.color = ''; requestAnimationFrame(frame) }; $('reset').onclick = () => { count = total = 0; $('count').textContent = '0'; $('total').textContent = money(0); $('result').textContent = 'À vous de jouer !'; $('result').style.color = ''; angle = -Math.PI / 2 - 17 * step; draw() }; draw();
 </script>
 
 </html>
