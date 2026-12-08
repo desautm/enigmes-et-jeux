@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Notakto — Une grille</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f3;
+            color: #183a30;
+            font: 16px system-ui, sans-serif
+        }
+
+        main {
+            max-width: 850px;
+            margin: auto;
+            padding: 20px
+        }
+
+        a {
+            color: #17634e
+        }
+
+        h1 {
+            margin-bottom: 4px
+        }
+
+        p {
+            line-height: 1.6
+        }
+
+        nav,
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 18px 0
+        }
+
+        button,
+        select {
+            font: inherit;
+            border: 1px solid #b6c9bf;
+            border-radius: 9px;
+            padding: 10px 15px;
+            background: white;
+            color: #183a30
+        }
+
+        button {
+            cursor: pointer
+        }
+
+        button:hover:not(:disabled) {
+            background: #e0eee7
+        }
+
+        button:disabled {
+            cursor: default
+        }
+
+        button.active,
+        button.primary {
+            background: #17634e;
+            color: white
+        }
+
+        section {
+            background: white;
+            border: 1px solid #d4e0da;
+            border-radius: 16px;
+            padding: 20px
+        }
+
+        section[hidden] {
+            display: none
+        }
+
+        .controls label {
+            display: grid;
+            gap: 6px;
+            flex: 1;
+            min-width: 150px
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            max-width: 340px;
+            margin: 20px auto;
+            background: #153e35;
+            padding: 12px;
+            border-radius: 14px
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            font-size: clamp(28px, 9vw, 58px);
+            font-weight: 700;
+            padding: 0;
+            background: #f6f4e9;
+            color: #153e35;
+            border: 0
+        }
+
+        .cell:disabled {
+            opacity: 1
+        }
+
+        .cell.bad {
+            background: #f3b6b6;
+            color: #8b2020
+        }
+
+        .cell.hint {
+            outline: 4px solid #e5b94f;
+            outline-offset: -5px
+        }
+
+        .status {
+            text-align: center;
+            font-weight: 700;
+            min-height: 2em
+        }
+
+        .note {
+            background: #edf5f0;
+            padding: 12px;
+            border-radius: 8px;
+            min-height: 48px
+        }
+
+        ol {
+            padding-left: 25px
+        }
+
+        #history {
+            max-height: 180px;
+            overflow: auto
+        }
+
+        button:focus-visible,
+        select:focus-visible {
+            outline: 3px solid #bd8d25;
+            outline-offset: 2px
+        }
+
+        @media(max-width:480px) {
+            main {
+                padding: 12px
+            }
+
+            section {
+                padding: 14px
+            }
+
+            nav button {
+                flex: 1;
+                padding: 9px 5px;
+                font-size: 14px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main><a href="../">← Retour aux jeux</a>
+        <h1>Notakto — Une grille</h1>
+        <p>Trois X alignés : vous perdez !</p>
+        <nav aria-label="Onglets"><button class="active" data-tab="play">Jouer</button><button
+                data-tab="explore">Explorer</button><button data-tab="strategy">Comprendre la stratégie</button></nav>
+        <section id="play">
+            <div class="controls"><label>Adversaire<select id="mode">
+                        <option value="human">Deux joueurs</option>
+                        <option value="random">Ordinateur aléatoire</option>
+                        <option value="optimal" selected>Ordinateur optimal</option>
+                    </select></label><label>Premier joueur<select id="first">
+                        <option value="0">Joueur 1 / Vous</option>
+                        <option value="1">Joueur 2 / Ordinateur</option>
+                    </select></label></div><button class="primary" id="reset">Nouvelle partie</button>
+            <div id="board" class="board" aria-label="Grille de jeu"></div>
+            <p id="status" class="status" aria-live="polite"></p><button id="hint">Obtenir un indice</button>
+            <p id="hintText" class="note" aria-live="polite">Les deux joueurs placent des X.</p>
+            <h3>Historique</h3>
+            <ol id="history"></ol>
+        </section>
+        <section id="explore" hidden>
+            <h2>Positions gagnantes et perdantes</h2>
+            <p>À partir de la grille proposée, le joueur qui doit jouer peut-il garantir sa victoire ?</p>
+            <div id="quizBoard" class="board"></div>
+            <div class="controls"><button id="win">Gagnante</button><button id="lose">Perdante</button><button
+                    id="next">Nouvelle position</button></div>
+            <p id="feedback" class="note" aria-live="polite"></p>
+            <p id="score"></p>
+        </section>
+        <section id="strategy" hidden>
+            <h2>Raisonner à rebours</h2>
+            <p>Un coup qui complète trois X alignés fait perdre immédiatement. Une position est gagnante si au moins un
+                coup sans alignement laisse une position perdante à l’adversaire. Sinon, elle est perdante.</p>
+            <p>Par exemple, avec des X dans deux coins opposés et au centre, la partie est déjà terminée. Avec seulement
+                deux coins opposés occupés, jouer au centre est donc un coup perdant immédiat.</p>
+            <h3>Analyser une position</h3>
+            <p>Cliquez sur les cases pour ajouter ou enlever des X. Le programme analyse tous les coups possibles, sans
+                supposer que les joueurs jouent au hasard.</p>
+            <div id="analysisBoard" class="board"></div><button id="clearAnalysis">Vider la grille</button>
+            <p id="analysisText" class="note" aria-live="polite"></p>
+        </section>
+    </main>
+    <script>
+        'use strict';
+        const $ = id => document.getElementById(id), lines = [7, 56, 448, 73, 146, 292, 273, 84], memo = new Map();
+        const dead = m => lines.some(l => (m & l) === l), free = m => Array.from({ length: 9 }, (_, i) => i).filter(i => !(m & (1 << i)));
+        function winning(m) { if (dead(m)) return true; if (memo.has(m)) return memo.get(m); const w = free(m).some(i => { const n = m | (1 << i); return !dead(n) && !winning(n) }); memo.set(m, w); return w; }
+        const best = m => free(m).filter(i => { const n = m | (1 << i); return !dead(n) && !winning(n) });
+        const safe = m => free(m).filter(i => !dead(m | (1 << i)));
+        let mask = 0, turn = 0, finished = false, mode = 'optimal', timer = null, highlight = [], history = [];
+        const name = t => mode === 'human' ? `Joueur ${t + 1}` : t ? 'Ordinateur' : 'Vous';
+        function draw(id, m, click, disabled = false, marks = []) { const el = $(id); el.replaceChildren(); const bad = lines.filter(l => (m & l) === l).reduce((a, b) => a | b, 0); for (let i = 0; i < 9; i++) { const b = document.createElement('button'); b.className = 'cell' + ((bad & (1 << i)) ? ' bad' : '') + (marks.includes(i) ? ' hint' : ''); b.textContent = m & (1 << i) ? 'X' : ''; b.setAttribute('aria-label', `Ligne ${Math.floor(i / 3) + 1}, colonne ${i % 3 + 1}, ${b.textContent ? 'X' : 'vide'}`); b.disabled = disabled || (!click) || (id === 'board' && !!(m & (1 << i))); if (click) b.onclick = () => click(i); el.append(b) } }
+        function render() { draw('board', mask, move, finished || (mode !== 'human' && turn === 1), highlight); $('status').textContent = finished ? `${name(1 - turn)} : victoire ! ${name(turn)} a complété un alignement.` : `Au tour de : ${name(turn)}`; $('hint').disabled = finished || (mode !== 'human' && turn === 1); $('history').replaceChildren(...history.map(t => { const li = document.createElement('li'); li.textContent = t; return li })); }
+        function move(i) { if (finished || mask & (1 << i)) return; mask |= 1 << i; history.push(`${name(turn)} — ligne ${Math.floor(i / 3) + 1}, colonne ${i % 3 + 1}`); highlight = []; $('hintText').textContent = 'Les deux joueurs placent des X.'; if (dead(mask)) { finished = true; render(); return } turn = 1 - turn; render(); schedule(); }
+        function schedule() { if (!finished && mode !== 'human' && turn === 1) { timer = setTimeout(() => { let options = mode === 'optimal' ? best(mask) : []; if (!options.length && mode === 'optimal') options = safe(mask); if (!options.length) options = free(mask); move(options[Math.floor(Math.random() * options.length)]); }, 450) } }
+        function reset() { clearTimeout(timer); mask = 0; turn = Number($('first').value); mode = $('mode').value; finished = false; history = []; highlight = []; $('hintText').textContent = 'Les deux joueurs placent des X.'; render(); schedule() }
+        $('reset').onclick = reset; $('hint').onclick = () => { highlight = best(mask); $('hintText').textContent = highlight.length ? 'Les cases encadrées permettent de laisser une position perdante à votre adversaire.' : safe(mask).length ? 'Position perdante face à un adversaire optimal. Vous pouvez encore éviter un alignement immédiat.' : 'Tous les coups complètent un alignement : vous devez perdre.'; render() };
+        let quiz = 0, answered = false, total = 0, correct = 0; const positions = Array.from({ length: 512 }, (_, i) => i).filter(m => !dead(m));
+        function next() { quiz = positions[Math.floor(Math.random() * positions.length)]; answered = false; draw('quizBoard', quiz, null, true); $('win').disabled = $('lose').disabled = false; $('feedback').textContent = 'À vous de déterminer la nature de cette position.'; }
+        function answer(w) { if (answered) return; answered = true; total++; const actual = winning(quiz); if (w === actual) correct++; $('feedback').textContent = (w === actual ? 'Bonne réponse ! ' : 'Réponse incorrecte. ') + (actual ? 'Cette position est gagnante.' : 'Cette position est perdante.') + (actual ? ' Les coups gagnants sont encadrés.' : ' Aucun coup ne garantit la victoire.'); draw('quizBoard', quiz, null, true, best(quiz)); $('win').disabled = $('lose').disabled = true; $('score').textContent = `Résultat : ${correct} / ${total}`; }
+        $('win').onclick = () => answer(true); $('lose').onclick = () => answer(false); $('next').onclick = next;
+        let analysis = 0; function analyze() { draw('analysisBoard', analysis, i => { analysis ^= 1 << i; analyze() }, false, dead(analysis) ? [] : best(analysis)); $('analysisText').textContent = dead(analysis) ? 'Partie terminée : un alignement existe déjà.' : winning(analysis) ? 'Position gagnante. Les coups gagnants sont encadrés.' : 'Position perdante : aucun coup ne garantit la victoire.'; } $('clearAnalysis').onclick = () => { analysis = 0; analyze() };
+        document.querySelectorAll('nav button').forEach(b => b.onclick = () => { document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === b)); document.querySelectorAll('section').forEach(s => s.hidden = s.id !== b.dataset.tab) }); reset(); next(); analyze();
+    </script>
+</body>
+
+</html>

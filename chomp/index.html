@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Chocolat empoisonné</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #f7f1e8;
+            color: #493020;
+            font: 16px system-ui, sans-serif
+        }
+
+        main {
+            max-width: 1000px;
+            margin: auto;
+            padding: 24px
+        }
+
+        a {
+            color: #704528
+        }
+
+        h1 {
+            margin-bottom: 4px
+        }
+
+        nav,
+        .controls,
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 18px 0
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+            border: 1px solid #c9b49d;
+            border-radius: 8px;
+            padding: 10px;
+            background: white;
+            color: inherit
+        }
+
+        button {
+            cursor: pointer
+        }
+
+        button.primary,
+        button.active {
+            background: #704528;
+            color: white
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: default
+        }
+
+        section {
+            background: white;
+            border: 1px solid #e2d3c1;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 16px 0
+        }
+
+        label {
+            display: grid;
+            gap: 5px;
+            flex: 1;
+            min-width: 130px
+        }
+
+        input {
+            width: 100%
+        }
+
+        .board {
+            display: grid;
+            gap: 5px;
+            max-width: 600px;
+            margin: 20px auto;
+            background: #ead8c1;
+            padding: 10px;
+            border-radius: 12px
+        }
+
+        .square {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #a46a42, #61351f);
+            border: 3px solid #855131;
+            border-radius: 7px;
+            box-shadow: inset 0 0 0 3px #ffffff18;
+            color: white;
+            display: grid;
+            place-items: center;
+            font-size: clamp(12px, 3vw, 25px);
+            transition: opacity .2s, transform .2s
+        }
+
+        .poison {
+            background: #8e3035;
+            border-color: #a84a4e
+        }
+
+        .gone {
+            visibility: hidden
+        }
+
+        .preview {
+            opacity: .4;
+            transform: scale(.94)
+        }
+
+        .status {
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.2rem
+        }
+
+        .muted {
+            color: #806b5c
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%
+        }
+
+        td,
+        th {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #eee
+        }
+
+        .scroll {
+            max-height: 220px;
+            overflow: auto
+        }
+
+        .matrix {
+            display: grid;
+            gap: 3px;
+            max-width: 540px
+        }
+
+        .matrix button {
+            padding: 5px;
+            aspect-ratio: 1
+        }
+
+        .win {
+            background: #26724e;
+            color: white
+        }
+
+        .lose {
+            background: #a53e40;
+            color: white
+        }
+
+        [hidden] {
+            display: none !important
+        }
+
+        @media(max-width:500px) {
+            main {
+                padding: 12px
+            }
+
+            section {
+                padding: 12px
+            }
+
+            .board {
+                gap: 3px;
+                padding: 6px
+            }
+
+            .square {
+                border-width: 2px
+            }
+
+            .matrix button {
+                font-size: 12px;
+                padding: 2px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main><a href="../">← Retour aux jeux</a>
+        <h1>Le chocolat empoisonné</h1>
+        <p class="muted">Variante : rangées et colonnes complètes</p>
+        <nav><button class="active" data-tab="game">Jouer</button><button data-tab="explore">Explorer</button><button
+                data-tab="strategy">Comprendre la stratégie</button></nav>
+        <section id="game">
+            <div class="controls"><label>Rangées<input id="rows" type="number" min="1" max="12"
+                        value="4"></label><label>Colonnes<input id="cols" type="number" min="1" max="12"
+                        value="6"></label><label>Adversaire<select id="mode">
+                        <option value="human">Deux joueurs</option>
+                        <option value="random">Ordinateur aléatoire</option>
+                        <option value="optimal">Ordinateur optimal</option>
+                    </select></label><label>Premier joueur<select id="first">
+                        <option value="0">Joueur 1 / Vous</option>
+                        <option value="1">Joueur 2 / Ordinateur</option>
+                    </select></label></div>
+            <div class="actions"><button id="new" class="primary">Nouvelle partie</button><button id="random">Tablette
+                    aléatoire</button><button id="undo">Annuler</button></div>
+            <p>Retirez des rangées du haut ou des colonnes de droite, sans mélanger les deux. Le carré marqué ☠, situé
+                dans le coin inférieur gauche, est empoisonné.</p>
+            <div id="status" class="status" aria-live="polite"></div>
+            <div id="board" class="board" aria-label="Tablette de chocolat"></div>
+            <p id="size" class="status"></p>
+            <div class="controls"><label>Retirer<select id="axis">
+                        <option value="r">Rangées du haut</option>
+                        <option value="c">Colonnes de droite</option>
+                    </select></label><label>Quantité<select id="qty"></select></label></div>
+            <div class="actions"><button id="eat" class="primary">Manger la sélection</button><button id="poison">Manger
+                    le carré empoisonné</button><button id="hint">Indice</button></div>
+            <p id="message" aria-live="polite"></p>
+            <h3>Historique</h3>
+            <div class="scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Joueur</th>
+                            <th>Coup</th>
+                            <th>Tablette restante</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history"></tbody>
+                </table>
+            </div>
+        </section>
+        <section id="explore" hidden>
+            <h2>Explorer les positions</h2>
+            <p>Pour chaque dimension, indiquez si le joueur qui doit jouer peut garantir sa victoire. Cliquez pour
+                alterner entre ?, G et P.</p>
+            <div id="matrix" class="matrix"></div>
+            <div class="actions"><button id="check">Afficher la correction</button><button
+                    id="clear">Réinitialiser</button></div>
+            <p id="score" aria-live="polite"></p>
+        </section>
+        <section id="strategy" hidden>
+            <h2>Une stratégie de symétrie</h2>
+            <p>Une tablette carrée est une position perdante : si votre adversaire retire des rangées, retirez le même
+                nombre de colonnes, et inversement. Vous lui laissez finalement le carré empoisonné.</p>
+            <p>Une tablette non carrée est gagnante : retirez la différence entre les deux dimensions du côté le plus
+                long pour obtenir un carré.</p>
+            <h3>Lien avec Nim</h3>
+            <p>Une tablette de r rangées et c colonnes correspond aux deux tas (r − 1, c − 1). Chaque coup réduit
+                exactement un tas. La position (0, 0) correspond au carré empoisonné : le joueur qui doit jouer perd.
+                C’est donc l’équivalent du Nim normal à deux tas.</p>
+            <p>Exemple : sur une tablette 4 × 6, retirez deux colonnes pour laisser 4 × 4.</p>
+            <p>Cette stratégie concerne uniquement cette variante, pas le Chomp classique.</p>
+        </section>
+    </main>
+    <script>
+        'use strict'; const $ = id => document.getElementById(id); let s, stack = [], timer = null; const rand = n => Math.floor(Math.random() * n); const clamp = x => Math.max(1, Math.min(12, Math.floor(Number(x) || 1))); function name(t) { return s.mode === 'human' ? 'Joueur ' + (t + 1) : t === 0 ? 'Vous' : 'Ordinateur' } function start() { clearTimeout(timer); stack = []; let r = clamp($('rows').value), c = clamp($('cols').value); $('rows').value = r; $('cols').value = c; s = { r, c, R: r, C: c, t: Number($('first').value), mode: $('mode').value, w: null, log: [] }; $('message').textContent = ''; render(); schedule() } function legal(r, c) { let a = []; for (let k = 1; k < r; k++)a.push(['r', k]); for (let k = 1; k < c; k++)a.push(['c', k]); return a } function optimal(r, c) { return r > c ? ['r', r - c] : c > r ? ['c', c - r] : null } function busy() { return s.mode !== 'human' && s.t === 1 && s.w === null } function move(axis, k) { if (s.w !== null) return; if (axis === 'p') { if (s.r !== 1 || s.c !== 1) return } else if (!legal(s.r, s.c).some(m => m[0] === axis && m[1] === k)) return; stack.push(JSON.parse(JSON.stringify(s))); let t = s.t; if (axis === 'p') { s.r = s.c = 0; s.w = 1 - t } else { s[axis] -= k; s.t = 1 - t } s.log.push({ t, desc: axis === 'p' ? 'Carré empoisonné' : k + ' ' + (axis === 'r' ? 'rangée(s)' : 'colonne(s)'), size: s.r + ' × ' + s.c }); $('message').textContent = ''; render(); schedule() } function schedule() { clearTimeout(timer); if (!busy()) return; timer = setTimeout(() => { if (!busy()) return; let a = legal(s.r, s.c), m = s.mode === 'optimal' ? optimal(s.r, s.c) : null; if (!m) m = a.length ? a[rand(a.length)] : ['p', 1]; move(...m) }, 500) } function quantities() { let max = s[$('axis').value] - 1; $('qty').replaceChildren(); for (let k = 1; k <= max; k++)$('qty').add(new Option(k, k)); $('eat').disabled = busy() || s.w !== null || max < 1; $('qty').disabled = $('eat').disabled; preview() } function preview() { let axis = $('axis').value, k = Number($('qty').value); document.querySelectorAll('.square').forEach(el => { let r = +el.dataset.r, c = +el.dataset.c; el.classList.toggle('preview', !busy() && s.w === null && k > 0 && r < s.r && c < s.c && (axis === 'r' ? r >= s.r - k : c >= s.c - k)) }) } function render() { let board = $('board'); board.style.gridTemplateColumns = `repeat(${s.C},minmax(0,1fr))`; board.replaceChildren(); for (let r = s.R - 1; r >= 0; r--)for (let c = 0; c < s.C; c++) { let e = document.createElement('div'); e.className = 'square' + (!r && !c ? ' poison' : '') + (r >= s.r || c >= s.c ? ' gone' : ''); e.dataset.r = r; e.dataset.c = c; e.textContent = !r && !c ? '☠' : ''; board.append(e) } $('status').textContent = s.w !== null ? name(s.w) + ' gagne !' : busy() ? 'L’ordinateur réfléchit…' : 'Au tour de ' + name(s.t); $('size').textContent = s.r + ' × ' + s.c + ' — ' + s.r * s.c + ' carrés'; $('axis').disabled = busy() || s.w !== null; if (s[$('axis').value] <= 1) $('axis').value = s.r > 1 ? 'r' : 'c'; quantities(); $('poison').disabled = busy() || s.w !== null || s.r !== 1 || s.c !== 1; $('hint').disabled = busy() || s.w !== null; $('undo').disabled = !stack.length; $('history').replaceChildren(); for (let h of [...s.log].reverse()) { let tr = $('history').insertRow(); for (let v of [name(h.t), h.desc, h.size]) tr.insertCell().textContent = v } } $('new').onclick = start; $('random').onclick = () => { $('rows').value = 1 + rand(12); $('cols').value = 1 + rand(12); start() }; $('axis').onchange = quantities; $('qty').onchange = preview; $('eat').onclick = () => { if (!busy()) move($('axis').value, Number($('qty').value)) }; $('poison').onclick = () => { if (!busy()) move('p', 1) }; $('hint').onclick = () => { let m = optimal(s.r, s.c); $('message').textContent = m ? 'Retirez ' + m[1] + ' ' + (m[0] === 'r' ? 'rangée(s)' : 'colonne(s)') + ' pour obtenir un carré.' : 'Position perdante si votre adversaire joue parfaitement.' }; $('undo').onclick = () => { clearTimeout(timer); if (!stack.length) return; s = stack.pop(); while (busy() && stack.length) s = stack.pop(); $('message').textContent = ''; render(); schedule() }; document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { document.querySelectorAll('main>section').forEach(e => e.hidden = e.id !== b.dataset.tab); document.querySelectorAll('[data-tab]').forEach(e => e.classList.toggle('active', e === b)) }); let answers = {}, reveal = false; function matrix() { let el = $('matrix'); el.style.gridTemplateColumns = 'repeat(9,minmax(0,1fr))'; el.replaceChildren(); let correct = 0, done = 0; for (let r = 0; r <= 8; r++)for (let c = 0; c <= 8; c++) { let b = document.createElement(r && c ? 'button' : 'span'); if (!r || !c) { b.textContent = r || c || 'R/C'; b.style.textAlign = 'center' } else { let key = r + ',' + c, v = answers[key] || 0, target = r === c ? 2 : 1; if (v) done++; if (v === target) correct++; let show = reveal ? target : v; b.textContent = ['?', 'G', 'P'][show]; b.className = ['', 'win', 'lose'][show]; b.setAttribute('aria-label', r + ' rangées, ' + c + ' colonnes : ' + ['indéterminée', 'gagnante', 'perdante'][show]); b.onclick = () => { if (!reveal) { answers[key] = (v + 1) % 3; matrix() } } } el.append(b) } $('score').textContent = reveal ? correct + ' bonnes réponses sur 64 (' + done + ' réponses données).' : ''; $('check').textContent = reveal ? 'Masquer la correction' : 'Afficher la correction' } $('check').onclick = () => { reveal = !reveal; matrix() }; $('clear').onclick = () => { answers = {}; reveal = false; matrix() }; matrix(); start();
+    </script>
+</body>
+
+</html>
