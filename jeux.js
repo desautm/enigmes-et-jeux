@@ -164,6 +164,15 @@ const jeux = [
     disponible: true,
   },
   {
+    titre: "Nim à plusieurs tas",
+    dossier: "nim/nim-plusieurs-tas",
+    icone: "🧮",
+    categorie: "Jeux de stratégie",
+    theme: "strategie",
+    description: "Découvrez la somme de Nim et les stratégies gagnantes du jeu à plusieurs tas.",
+    disponible: true,
+  },
+  {
     titre: "Shut the Box",
     dossier: "shut-the-box",
     icone: "🎲",
