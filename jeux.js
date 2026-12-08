@@ -65,6 +65,15 @@ const jeux = [
     disponible: true,
   },
   {
+    titre: "Dobble",
+    dossier: "dobble",
+    icone: "👁️",
+    categorie: "Logique",
+    theme: "logique",
+    description: "Observez les cartes, repérez le symbole commun et améliorez votre rapidité.",
+    disponible: true,
+  },
+  {
     titre: "Monty Hall",
     dossier: "monty-hall",
     icone: "🚪",

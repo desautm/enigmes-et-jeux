@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Dobble – Entraînement</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #f3f5f9;
+            color: #172b49;
+            font: 16px system-ui, sans-serif
+        }
+
+        header {
+            background: #172b49;
+            color: white;
+            padding: 12px max(16px, calc((100% - 1000px)/2))
+        }
+
+        header a {
+            color: #c5d9f5
+        }
+
+        h1 {
+            font-size: clamp(20px, 3vw, 30px);
+            margin: 5px 0
+        }
+
+        main {
+            max-width: 1000px;
+            margin: auto;
+            padding: 12px
+        }
+
+        .bar,
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            justify-content: center
+        }
+
+        .stats span {
+            background: white;
+            border: 1px solid #dce2ec;
+            border-radius: 8px;
+            padding: 8px 14px
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+            border: 1px solid #b8c6d8;
+            border-radius: 8px;
+            background: white;
+            color: #172b49;
+            padding: 8px 12px
+        }
+
+        button.primary {
+            background: #2359a0;
+            color: white
+        }
+
+        button:focus-visible {
+            outline: 3px solid #e3a52b;
+            outline-offset: 2px
+        }
+
+        .cards {
+            display: flex;
+            justify-content: center;
+            gap: clamp(8px, 3vw, 30px);
+            margin: 10px auto
+        }
+
+        .card {
+            position: relative;
+            width: min(46vw, 440px, max(150px, calc(100dvh - 290px)));
+            aspect-ratio: 1;
+            border: 3px solid #172b49;
+            border-radius: 50%;
+            background: white;
+            box-shadow: 0 4px 14px #172b491a;
+            flex-shrink: 0
+        }
+
+        .symbol {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            width: 25%;
+            height: 25%;
+            padding: 0;
+            border: 3px solid transparent;
+            background: transparent;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            line-height: 1;
+            touch-action: manipulation
+        }
+
+        .symbol span {
+            display: block;
+            font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif
+        }
+
+        .symbol.good {
+            border-color: #16834d;
+            background: #d7f5df
+        }
+
+        .symbol.bad {
+            border-color: #c42d2d;
+            background: #ffe0e0
+        }
+
+        .symbol.hint {
+            border-color: #d88b00;
+            background: #fff0c2
+        }
+
+        .symbol:disabled {
+            cursor: default
+        }
+
+        #message {
+            text-align: center;
+            min-height: 2.5em;
+            font-weight: 600;
+            margin: 6px
+        }
+
+        details {
+            margin: 12px 0;
+            background: white;
+            padding: 12px;
+            border-radius: 8px
+        }
+
+        summary {
+            cursor: pointer
+        }
+
+        @media(max-width:600px) {
+            .cards {
+                gap: 6px
+            }
+
+            .card {
+                width: min(46vw, max(120px, calc(100dvh - 320px)))
+            }
+
+            .stats span {
+                padding: 5px 8px;
+                font-size: 13px
+            }
+
+            main {
+                padding: 8px
+            }
+
+            button {
+                font-size: 14px
+            }
+        }
+
+        [hidden] {
+            display: none !important
+        }
+
+        .tabs {
+            margin: 0 0 12px
+        }
+
+        .tabs button[aria-pressed=true] {
+            background: #2359a0;
+            color: white
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-top: 16px
+        }
+
+        .gallery figure {
+            margin: 0;
+            text-align: center
+        }
+
+        .gallery .card {
+            width: 100%;
+            border-width: 1.5px;
+            box-shadow: none
+        }
+
+        .gallery .symbol {
+            border: 0;
+            cursor: default
+        }
+
+        .gallery figcaption {
+            font-size: 12px;
+            margin: 5px
+        }
+
+        .gallery-note {
+            text-align: center
+        }
+
+        .print-sheet {
+            display: none
+        }
+
+        @page {
+            size: letter portrait;
+            margin: 10mm
+        }
+
+        @media print {
+            body {
+                background: white
+            }
+
+            header,
+            main {
+                display: none !important
+            }
+
+            .print-sheet {
+                display: block;
+                break-after: page;
+                page-break-after: always
+            }
+
+            .print-sheet:last-child {
+                break-after: auto;
+                page-break-after: auto
+            }
+
+            .print-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 80mm);
+                grid-auto-rows: 80mm;
+                gap: 5mm;
+                justify-content: center
+            }
+
+            .print-grid .card {
+                width: 80mm;
+                height: 80mm;
+                border: 0.4mm solid #222;
+                box-shadow: none;
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact
+            }
+
+            .print-grid .symbol {
+                border: 0
+            }
+
+            .print-title {
+                text-align: center;
+                font-size: 10pt;
+                margin: 0 0 3mm
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header><a href="../">← Retour au portail</a>
+        <h1>Dobble – Le défi du symbole commun</h1>
+    </header>
+    <main>
+        <nav class="bar tabs"><button id="trainTab" aria-pressed="true">Entraînement</button><button id="galleryTab"
+                aria-pressed="false">Toutes les cartes (57)</button></nav>
+        <section id="training">
+            <div class="stats"><span>Réussites : <b id="score">0</b></span><span>Erreurs : <b
+                        id="errors">0</b></span><span>Temps moyen : <b id="avg">—</b></span><span>Record : <b
+                        id="best">—</b></span></div>
+            <p id="message" role="status" aria-live="polite">Trouvez le symbole commun aux deux cartes.</p>
+            <div class="cards">
+                <div class="card" id="left" aria-label="Carte gauche"></div>
+                <div class="card" id="right" aria-label="Carte droite"></div>
+            </div>
+            <div class="bar"><button id="hint">Indice</button><button id="next" class="primary">Paire
+                    suivante</button><button id="reset">Réinitialiser</button></div>
+            <details>
+                <summary>Règles et mathématiques</summary>
+                <p>Cliquez sur le symbole présent sur les deux cartes. Une erreur ne termine pas la manche. Un indice
+                    révèle la réponse et la manche ne compte pas dans les réussites ni les temps. Vous pouvez passer une
+                    paire sans pénalité.</p>
+                <p>Le jeu contient 57 cartes de 8 symboles, construites à partir du plan projectif sur les entiers
+                    modulo 7. Deux cartes distinctes ont exactement un symbole commun.</p>
+            </details>
+        </section>
+        <section id="collection" hidden>
+            <h2>Le jeu complet – 57 cartes</h2>
+            <p>Chaque carte contient 8 symboles. Deux cartes distinctes ont exactement un symbole commun.</p>
+            <div class="bar"><button class="primary" id="printDeck">Imprimer / Télécharger en PDF</button></div>
+            <p class="gallery-note">Format Lettre : 6 cartes de 8 cm par page, à découper. Dans la fenêtre d’impression,
+                choisissez Enregistrer au format PDF ou votre imprimante, à 100 %.</p>
+            <div id="gallery" class="gallery"></div>
+        </section>
+    </main>
+    <div id="printArea"></div>
+    <script>
+        const symbols = ['🍎', '🍐', '🍋', '🍉', '🍇', '🍓', '🍒', '🍍', '🥝', '🥕', '🌽', '🍄', '🌻', '🌵', '🌲', '🍀', '🌈', '☀️', '🌙', '⭐', '⚡', '❄️', '🔥', '💧', '🐱', '🐶', '🐭', '🐸', '🐵', '🦊', '🐼', '🐙', '🦋', '🐝', '🐢', '🐬', '🐘', '🦒', '🦉', '🚗', '🚲', '🚀', '✈️', '⛵', '🚂', '⚽', '🏀', '🎾', '🎸', '🎺', '🎨', '🎁', '🔑', '💡', '⏰', '📚', '👑'];
+        const deck = []; for (let m = 0; m < 7; m++)for (let b = 0; b < 7; b++)deck.push([...Array.from({ length: 7 }, (_, x) => 7 * x + (m * x + b) % 7), 49 + m]); for (let x = 0; x < 7; x++)deck.push([...Array.from({ length: 7 }, (_, y) => 7 * x + y), 56]); deck.push(Array.from({ length: 8 }, (_, i) => 49 + i));
+        const $ = id => document.getElementById(id); function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a } let pairs = [], common, start, done = false, score = 0, errors = 0, times = [], last = ''; function refill() { pairs = []; for (let i = 0; i < 57; i++)for (let j = i + 1; j < 57; j++)pairs.push([i, j]); pairs = shuffle(pairs) }
+        function draw(id, card) { const el = $(id); el.replaceChildren(); const order = shuffle(card), phase = Math.random() * 360; order.forEach((s, i) => { let a = (phase + (i - 1) * 360 / 7) * Math.PI / 180; let b = document.createElement('button'); b.className = 'symbol'; b.dataset.symbol = s; b.setAttribute('aria-label', symbols[s]); b.style.left = (i === 0 ? 50 : 50 + 34 * Math.cos(a)) + '%'; b.style.top = (i === 0 ? 50 : 50 + 34 * Math.sin(a)) + '%'; let span = document.createElement('span'); span.textContent = symbols[s]; span.style.fontSize = `${Math.round(62 + Math.random() * 22)}%`; span.style.transform = `rotate(${Math.round(Math.random() * 80 - 40)}deg)`; b.append(span); b.onclick = () => choose(s, b); el.append(b) }); resize() }
+        function resize() { document.querySelectorAll('#training .card, #gallery .card').forEach(c => { c.style.fontSize = c.clientWidth * .23 + 'px'; c.querySelectorAll('.symbol').forEach(b => b.style.fontSize = 'inherit') }) } window.addEventListener('resize', resize);
+        function next() { if (!pairs.length) refill(); let p = pairs.pop(); if (p.join(',') === last && pairs.length) { pairs.unshift(p); p = pairs.pop() } last = p.join(','); if (Math.random() < .5) p.reverse(); common = deck[p[0]].find(s => deck[p[1]].includes(s)); done = false; draw('left', deck[p[0]]); draw('right', deck[p[1]]); $('message').textContent = 'Trouvez le symbole commun aux deux cartes.'; $('hint').disabled = false; start = performance.now() }
+        function mark(cls) { document.querySelectorAll('#training .symbol').forEach(b => { b.disabled = true; if (+b.dataset.symbol === common) b.classList.add(cls) }) } function stats() { $('score').textContent = score; $('errors').textContent = errors; $('avg').textContent = times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1) + ' s' : '—'; $('best').textContent = times.length ? Math.min(...times).toFixed(1) + ' s' : '—' } function choose(s, b) { if (done) return; if (s !== common) { errors++; stats(); b.classList.add('bad'); setTimeout(() => b.classList.remove('bad'), 400); $('message').textContent = 'Ce symbole ne figure pas sur les deux cartes. Réessayez !'; return } done = true; let t = (performance.now() - start) / 1000; score++; times.push(t); mark('good'); stats(); $('hint').disabled = true; $('message').textContent = 'Bravo ! Symbole trouvé en ' + t.toFixed(1) + ' s.' }
+        $('hint').onclick = () => { if (done) return; done = true; mark('hint'); $('hint').disabled = true; $('message').textContent = 'Le symbole commun est mis en évidence. Manche non comptabilisée.' }; $('next').onclick = next; $('reset').onclick = () => { score = errors = 0; times = []; refill(); stats(); next() }; refill(); next();
+
+        // Stable layouts shared by gallery and printed deck.
+        const layouts = deck.map((card, index) => { const order = shuffle(card), phase = Math.random() * 360; return order.map((s, i) => { const a = (phase + (i - 1) * 360 / 7) * Math.PI / 180; return { s, x: i === 0 ? 50 : 50 + 34 * Math.cos(a), y: i === 0 ? 50 : 50 + 34 * Math.sin(a), size: 62 + Math.random() * 22, rotation: Math.round(Math.random() * 80 - 40) } }) });
+        function staticCard(index, printing = false) { const el = document.createElement('div'); el.className = 'card'; el.setAttribute('aria-label', 'Carte ' + (index + 1)); if (printing) el.style.fontSize = '18.4mm'; for (const p of layouts[index]) { const b = document.createElement('div'); b.className = 'symbol'; b.style.left = p.x + '%'; b.style.top = p.y + '%'; const span = document.createElement('span'); span.textContent = symbols[p.s]; span.style.fontSize = p.size + '%'; span.style.transform = `rotate(${p.rotation}deg)`; b.append(span); el.append(b) } return el }
+        function showTab(gallery) { $('training').hidden = gallery; $('collection').hidden = !gallery; $('trainTab').setAttribute('aria-pressed', !gallery); $('galleryTab').setAttribute('aria-pressed', gallery); if (gallery && !$('gallery').children.length) { deck.forEach((_, i) => { const f = document.createElement('figure'), label = document.createElement('figcaption'); label.textContent = 'Carte ' + (i + 1); f.append(staticCard(i), label); $('gallery').append(f) }) } resize() }
+        $('trainTab').onclick = () => showTab(false); $('galleryTab').onclick = () => showTab(true);
+        $('printDeck').onclick = () => { const area = $('printArea'); area.replaceChildren(); for (let i = 0; i < deck.length; i += 6) { const sheet = document.createElement('section'); sheet.className = 'print-sheet'; const title = document.createElement('p'); title.className = 'print-title'; title.textContent = 'Dobble – Énigmes, logique et jeux • ' + (Math.floor(i / 6) + 1) + ' / 10'; const grid = document.createElement('div'); grid.className = 'print-grid'; for (let j = i; j < Math.min(i + 6, deck.length); j++)grid.append(staticCard(j, true)); sheet.append(title, grid); area.append(sheet) } window.print() };
+    </script>
+</body>
+
+</html>
