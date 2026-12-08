@@ -145,13 +145,23 @@ const jeux = [
     theme: "logique",
     description: "Retrouvez un code secret à partir d’indices.",
   },
-  {
-    titre: "Nim",
-    dossier: "nim",
+{
+    titre: "Nim à un tas",
+    dossier: "nim/nim-1-tas",
     icone: "🪙",
+    categorie: "Jeux de stratégie",
     theme: "strategie",
-    description: "Découvrez les stratégies gagnantes du jeu de Nim.",
-    disponible: false,
+    description: "Retirez des jetons et découvrez la stratégie gagnante du jeu de Nim.",
+    disponible: true,
+  },
+  {
+    titre: "Nim à deux tas",
+    dossier: "nim/nim-2-tas",
+    icone: "⚖️",
+    categorie: "Jeux de stratégie",
+    theme: "strategie",
+    description: "Retirez des jetons de deux tas et découvrez les positions gagnantes et perdantes.",
+    disponible: true,
   },
   {
     titre: "Shut the Box",

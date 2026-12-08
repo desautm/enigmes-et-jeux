@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Nim — Deux tas</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #f3f5f4;
+            color: #172c26;
+            font: 16px system-ui
+        }
+
+        header {
+            background: #123d32;
+            color: white;
+            padding: 24px
+        }
+
+        header a {
+            color: white
+        }
+
+        header h1 {
+            margin: 12px 0 4px
+        }
+
+        main {
+            max-width: 960px;
+            margin: auto;
+            padding: 18px
+        }
+
+        section {
+            background: white;
+            border: 1px solid #dce5df;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 14px 0
+        }
+
+        nav,
+        .actions,
+        .settings {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap
+        }
+
+        label {
+            flex: 1;
+            min-width: 150px
+        }
+
+        input,
+        select,
+        button {
+            font: inherit;
+            padding: 11px;
+            border: 1px solid #b9c9c0;
+            border-radius: 9px
+        }
+
+        input,
+        select {
+            display: block;
+            width: 100%;
+            margin-top: 5px
+        }
+
+        button {
+            background: #17634e;
+            color: white;
+            cursor: pointer;
+            min-height: 44px
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: default
+        }
+
+        button.secondary {
+            background: white;
+            color: #17634e
+        }
+
+        button[aria-selected=true] {
+            background: #123d32;
+            color: white
+        }
+
+        button:focus-visible,
+        a:focus-visible {
+            outline: 3px solid #d0a342;
+            outline-offset: 3px
+        }
+
+        .felt {
+            background: #155743;
+            color: white;
+            text-align: center;
+            border: 4px solid #d0b67e
+        }
+
+        .count {
+            font-size: 2.5rem;
+            font-weight: bold
+        }
+
+        .tokens {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(34px, 1fr));
+            gap: 9px;
+            max-width: 540px;
+            margin: 20px auto;
+            justify-items: center
+        }
+
+        .token {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #eac36c;
+            border: 3px solid #ffe2a0;
+            box-shadow: 0 3px #9e7838, inset 0 0 0 3px #c49a4a;
+            animation: appear .18s ease
+        }
+
+        @keyframes appear {
+            from {
+                opacity: .4;
+                transform: scale(.8)
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1)
+            }
+        }
+
+        .actions button {
+            flex: 1
+        }
+
+        .muted {
+            color: #52665d
+        }
+
+        .scroll {
+            overflow: auto;
+            max-height: 260px
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        td,
+        th {
+            text-align: left;
+            padding: 8px;
+            border-bottom: 1px solid #ddd
+        }
+
+        .positions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(54px, 1fr));
+            gap: 6px
+        }
+
+        .positions button {
+            background: #edf1ef;
+            color: #172c26
+        }
+
+        .positions .win {
+            background: #17634e;
+            color: white
+        }
+
+        .positions .lose {
+            background: #a53232;
+            color: white
+        }
+
+        [hidden] {
+            display: none !important
+        }
+
+        @media(max-width:500px) {
+            main {
+                padding: 10px
+            }
+
+            section {
+                padding: 14px
+            }
+
+            .tokens {
+                gap: 6px
+            }
+
+            .token {
+                width: 30px;
+                height: 30px
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                animation: none !important
+            }
+        }
+
+        .piles {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        .pile {
+            border: 2px solid #8ba99b;
+            border-radius: 12px;
+            padding: 12px;
+            min-width: 0
+        }
+
+        .pile.selected {
+            border-color: #ffe2a0
+        }
+
+        .pile .tokens {
+            grid-template-columns: repeat(auto-fit, minmax(26px, 1fr));
+            gap: 7px
+        }
+
+        .pile .token {
+            width: 26px;
+            height: 26px
+        }
+
+        .pile:nth-child(2) .token {
+            background: #9bd0f5;
+            border-color: #d0eaff;
+            box-shadow: 0 3px #457eaa, inset 0 0 0 3px #649dc5
+        }
+
+        .matrix {
+            display: grid;
+            gap: 4px;
+            min-width: 360px
+        }
+
+        .matrix button {
+            padding: 3px;
+            min-height: 34px
+        }
+
+        .matrix span {
+            text-align: center;
+            align-self: center
+        }
+
+        .matrixwrap {
+            overflow: auto
+        }
+
+        .felt label {
+            text-align: left
+        }
+
+        .felt select {
+            color: #172c26
+        }
+
+        .pile button {
+            width: 100%
+        }
+
+        .legend {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+    </style>
+</head>
+
+<body>
+    <header><a href="../../">← Retour aux activités</a>
+        <h1>Nim — Deux tas</h1>
+        <div>Jeux de stratégie · Énigmes, logique et jeux</div>
+    </header>
+    <main>
+        <nav aria-label="Modes"><button data-tab="game" aria-selected="true">Jouer</button><button class="secondary"
+                data-tab="explore" aria-selected="false">Explorer</button><button class="secondary" data-tab="strategy"
+                aria-selected="false">Comprendre la stratégie</button></nav>
+        <div id="game">
+            <section>
+                <h2>Paramètres</h2>
+                <div class="settings"><label>Tas A<input id="a" type="number" min="0" max="50"
+                            value="7"></label><label>Tas B<input id="b" type="number" min="0" max="50"
+                            value="10"></label><label>Règle<select id="rule">
+                            <option value="normal">Dernier jeton : gagne</option>
+                            <option value="misere">Dernier jeton : perd</option>
+                        </select></label><label>Adversaire<select id="mode">
+                            <option value="optimal">Ordinateur optimal</option>
+                            <option value="random">Ordinateur aléatoire</option>
+                            <option value="human">Deux joueurs</option>
+                        </select></label><label>Premier joueur<select id="first">
+                            <option value="0">Vous / Joueur 1</option>
+                            <option value="1">Ordinateur / Joueur 2</option>
+                        </select></label></div>
+                <p class="muted">Retirez au moins un jeton dans un seul tas, sans limite maximale.</p>
+                <div class="actions"><button id="start">Nouvelle partie</button><button id="random"
+                        class="secondary">Position aléatoire</button></div>
+                <p id="error" role="alert"></p>
+            </section>
+            <section class="felt">
+                <div id="status" role="status"></div>
+                <div class="piles" id="piles"></div>
+                <p id="activeRule"></p>
+                <div class="settings"><label>Jetons à retirer<select id="qty"></select></label></div>
+                <p><button id="take">Retirer</button></p>
+                <div class="actions"><button id="hint" class="secondary">Obtenir un indice</button></div>
+                <p id="hintText" aria-live="polite"></p>
+            </section>
+            <section>
+                <h2>Historique des coups</h2>
+                <div class="scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Joueur</th>
+                                <th>Tas</th>
+                                <th>Retrait</th>
+                                <th>Position</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+        <div id="explore" hidden>
+            <section>
+                <h2>Explorer les positions</h2>
+                <div class="settings"><label>Variante<select id="erule">
+                            <option value="normal">Normale</option>
+                            <option value="misere">Misère</option>
+                        </select></label><label>Taille de la grille<select id="size">
+                            <option>6</option>
+                            <option selected>8</option>
+                            <option>10</option>
+                            <option>12</option>
+                        </select></label></div>
+                <p>Cliquez sur une case pour alterner entre indéterminée, gagnante (G) et perdante (P). Les lignes
+                    représentent le tas A, les colonnes le tas B.</p>
+                <p class="muted">La position (0,0) est terminale : en variante misère, le joueur qui vient de jouer a
+                    perdu.</p>
+                <div class="matrixwrap">
+                    <div id="matrix" class="matrix positions"></div>
+                </div>
+                <p id="score" aria-live="polite"></p>
+                <div class="actions"><button id="check">Vérifier mes réponses</button><button id="reveal"
+                        class="secondary">Afficher la correction</button><button id="clear"
+                        class="secondary">Réinitialiser</button></div>
+            </section>
+        </div>
+        <div id="strategy" hidden>
+            <section>
+                <h2>Variante normale</h2>
+                <p>Les positions perdantes sont exactement les positions (a,b) telles que a = b. Si les tas sont
+                    différents, réduisez le plus grand pour égaliser les deux tas. Ensuite, reproduisez dans l’autre tas
+                    chaque retrait de votre adversaire.</p>
+                <p><strong>Exemple :</strong> (5,8) → (5,5) en retirant trois jetons du tas B.</p>
+            </section>
+            <section>
+                <h2>Variante misère</h2>
+                <p>Les positions perdantes sont (0,1), (1,0) et (n,n) pour n ≥ 2. Tant que les deux tas contiennent au
+                    moins deux jetons, égalisez-les si possible. Si un seul tas contient plus d’un jeton, réduisez-le à
+                    1 lorsque l’autre est vide, ou videz-le lorsque l’autre contient un jeton. L’adversaire doit alors
+                    retirer le dernier jeton.</p>
+                <p>La position (1,1) est gagnante : retirez un jeton et laissez l’autre à votre adversaire.</p>
+            </section>
+        </div>
+    </main>
+    <script>
+        'use strict';
+        const $ = id => document.getElementById(id); const losing = (p, r) => r === 'misere' && Math.max(...p) <= 1 ? p[0] + p[1] === 1 : p[0] === p[1];
+        const moves = p => p.flatMap((n, i) => Array.from({ length: n }, (_, j) => ({ i, k: j + 1 }))); const after = (p, m) => p.map((n, i) => i === m.i ? n - m.k : n); const good = (p, r) => moves(p).filter(m => losing(after(p, m), r)); const pick = a => a[Math.floor(Math.random() * a.length)];
+        let p, rule, mode, turn, winner, selected, log, timer, serial = 0; const name = t => mode === 'human' ? `Joueur ${t + 1}` : t === 0 ? 'Vous' : 'Ordinateur'; const computer = () => mode !== 'human' && turn === 1 && winner === null;
+        function start() { const a = Number($('a').value), b = Number($('b').value); if (!$('a').value || !$('b').value || ![a, b].every(n => Number.isInteger(n) && n >= 0 && n <= 50) || a + b === 0) { $('error').textContent = 'Entrez deux entiers de 0 à 50, dont au moins un positif.'; return } clearTimeout(timer); serial++; $('error').textContent = ''; p = [a, b]; rule = $('rule').value; mode = $('mode').value; turn = Number($('first').value); winner = null; selected = a ? 0 : 1; log = []; $('hintText').textContent = ''; render(); schedule() }
+        function render() { const blocked = winner !== null || computer(); $('status').textContent = winner !== null ? `${name(winner)} ${mode !== 'human' && winner === 0 ? 'avez gagné !' : 'gagne !'}` : computer() ? 'L’ordinateur réfléchit…' : mode === 'human' ? `Au tour du ${name(turn).toLowerCase()}` : 'À vous de jouer !'; $('activeRule').textContent = rule === 'normal' ? 'Le dernier jeton fait gagner.' : 'Le dernier jeton fait perdre.'; $('piles').replaceChildren(); p.forEach((n, i) => { const d = document.createElement('div'); d.className = 'pile' + (selected === i ? ' selected' : ''); const h = document.createElement('div'); h.textContent = `Tas ${i ? 'B' : 'A'}`; const c = document.createElement('div'); c.className = 'count'; c.textContent = n; const tokens = document.createElement('div'); tokens.className = 'tokens'; tokens.setAttribute('aria-hidden', 'true'); for (let j = 0; j < n; j++) { const t = document.createElement('span'); t.className = 'token'; tokens.append(t) } const btn = document.createElement('button'); btn.textContent = selected === i ? 'Tas sélectionné' : 'Choisir ce tas'; btn.disabled = blocked || !n; btn.onclick = () => { selected = i; render() }; d.append(h, c, tokens, btn); $('piles').append(d) }); $('qty').replaceChildren(); for (let k = 1; k <= p[selected]; k++)$('qty').add(new Option(k, k)); $('qty').disabled = blocked || !p[selected]; $('take').disabled = blocked || !p[selected]; $('hint').disabled = blocked; $('history').replaceChildren(); for (const h of [...log].reverse()) { const tr = $('history').insertRow();[name(h.t), h.i ? 'B' : 'A', h.k, `(${h.p.join(', ')})`].forEach(v => tr.insertCell().textContent = v) } }
+        function move(m) { if (winner !== null || !Number.isInteger(m.k) || m.k < 1 || m.k > p[m.i]) return; p = after(p, m); log.push({ ...m, t: turn, p: [...p] }); $('hintText').textContent = ''; if (p[0] + p[1] === 0) winner = rule === 'normal' ? turn : 1 - turn; else turn = 1 - turn; if (!p[selected]) selected = p[0] ? 0 : 1; render(); schedule() }
+        function schedule() { if (!computer()) return; const s = serial; timer = setTimeout(() => { if (s !== serial || !computer()) return; const g = mode === 'optimal' ? good(p, rule) : []; move(pick(g.length ? g : moves(p))) }, 450) }
+        $('start').onclick = start; $('random').onclick = () => { $('a').value = 1 + Math.floor(Math.random() * 20); $('b').value = 1 + Math.floor(Math.random() * 20); start() }; $('take').onclick = () => { if (!computer()) move({ i: selected, k: Number($('qty').value) }) }; $('hint').onclick = () => { const g = good(p, rule); $('hintText').textContent = g.length ? `Retirez ${g[0].k} jeton(s) du tas ${g[0].i ? 'B' : 'A'}.` : 'Position perdante si votre adversaire joue parfaitement.' };
+        let answers = {}, revealed = false; function matrix() { const n = Number($('size').value), r = $('erule').value, m = $('matrix'); m.style.gridTemplateColumns = `repeat(${n + 1}, minmax(28px,1fr))`; m.replaceChildren(); const label = t => { const s = document.createElement('span'); s.textContent = t; m.append(s) }; label('A / B'); for (let j = 0; j < n; j++)label(j); for (let i = 0; i < n; i++) { label(i); for (let j = 0; j < n; j++) { const key = `${i},${j}`, v = revealed ? (losing([i, j], r) ? 2 : 1) : answers[key] || 0, b = document.createElement('button'); b.textContent = ['·', 'G', 'P'][v]; b.className = ['', 'win', 'lose'][v]; b.setAttribute('aria-label', `Position ${i}, ${j} : ${['indéterminée', 'gagnante', 'perdante'][v]}`); b.disabled = revealed; b.onclick = () => { answers[key] = (v + 1) % 3; matrix() }; m.append(b) } } $('reveal').textContent = revealed ? 'Masquer la correction' : 'Afficher la correction' } function clear() { answers = {}; revealed = false; $('score').textContent = ''; matrix() } $('clear').onclick = clear; $('size').onchange = clear; $('erule').onchange = clear; $('reveal').onclick = () => { revealed = !revealed; matrix() }; $('check').onclick = () => { let total = 0, correct = 0; for (const [k, v] of Object.entries(answers)) { if (!v) continue; total++; if (v === (losing(k.split(',').map(Number), $('erule').value) ? 2 : 1)) correct++ } $('score').textContent = `${correct} réponse(s) correcte(s) sur ${total} position(s) classée(s), parmi ${Number($('size').value) ** 2} positions.` }; document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-tab]').forEach(x => { const active = x === b; x.setAttribute('aria-selected', active); x.classList.toggle('secondary', !active); $(x.dataset.tab).hidden = !active }) }); start(); matrix();
+    </script>
+</body>
+
+</html>
