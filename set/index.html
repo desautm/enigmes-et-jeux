@@ -222,6 +222,38 @@
                 padding: 20px
             }
         }
+
+        /* Grille adaptative : la hauteur disponible détermine la taille des cartes. */
+        body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+        header { flex: none; padding: 8px max(16px, calc((100% - 960px)/2)); }
+        header h1 { font-size: clamp(1.15rem, 3vw, 1.6rem); margin: 4px 0 0; }
+        header p { display: none; }
+        main { width: 100%; flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0 auto; padding: 8px 12px; gap: 8px; }
+        section { padding: 8px 12px; margin: 0; }
+        h2 { font-size: 1rem; margin: 0 0 5px; }
+        .controls { gap: 6px 10px; font-size: .875rem; }
+        button, select { padding: 5px 9px; }
+        .setup { flex: none; }
+        .setup h2, .setup .muted { display: none; }
+        .game { flex: 1; min-height: 220px; display: flex; flex-direction: column; }
+        .game > :not(.board) { flex-shrink: 0; }
+        .board { flex: 1; min-height: 120px; margin: 4px 0; gap: 6px; grid-template-rows: repeat(3, minmax(0, 1fr)); grid-template-columns: repeat(4, minmax(0, 1fr)); justify-items: center; align-items: center; }
+        .board .tile { height: 100%; width: auto; max-width: 100%; min-height: 0; aspect-ratio: .72; padding: 2px; overflow: hidden; }
+        .tile img { min-width: 0; min-height: 0; object-fit: contain; }
+        .status { min-height: 22px; font-size: .875rem; }
+        #solution { max-height: 100px; overflow: auto; }
+        #solution h2 { margin-top: 6px !important; }
+        #solution .muted { margin: 3px 0; }
+        .rules { flex: none; }
+        .rules > details { margin: 0; }
+        .rules p { margin: 6px 0; }
+        @media (max-width: 550px) {
+            main { padding: 5px; gap: 5px; }
+            section { padding: 6px; }
+            .board { gap: 4px; }
+            .controls { gap: 4px 6px; font-size: .8rem; }
+            .board .tile { padding: 1px; }
+        }
     </style>
 </head>
 
@@ -231,14 +263,14 @@
         <p>Observez, comparez et trouvez les SET.</p>
     </header>
     <main>
-        <section>
+        <section class="setup">
             <h2>Configurer le défi</h2>
             <div class="controls"><label for="target">Nombre de SET :</label><select id="target"></select><button
                     class="primary" id="new">Nouvelle grille</button></div>
             <p class="muted">Chaque grille contient exactement le nombre de SET choisi. Les cartes restent en place
                 pendant la recherche.</p>
         </section>
-        <section>
+        <section class="game">
             <h2 id="progress">SET trouvés : 0</h2>
             <div id="board" class="board" aria-label="Grille de douze cartes"></div>
             <div id="status" class="status" role="status" aria-live="polite"></div>
@@ -252,14 +284,15 @@
                 <div id="solutions" class="solutions"></div>
             </div>
         </section>
-        <section>
-            <h2>Règles du jeu</h2>
+        <section class="rules">
+            <details><summary>Règles du jeu</summary>
             <p>Trois cartes forment un SET si, pour chacune des quatre caractéristiques, les trois valeurs sont toutes
                 identiques ou toutes différentes.</p>
             <p>Les quatre caractéristiques sont le nombre, la forme, la couleur et le remplissage des symboles.</p>
             <details>
                 <summary>Astuce</summary>
                 <p>Pour deux cartes distinctes, il existe une seule troisième carte qui complète le SET.</p>
+            </details>
             </details>
         </section>
     </main>
