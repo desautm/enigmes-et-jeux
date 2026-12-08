@@ -56,6 +56,15 @@ const jeux = [
     disponible: true,
   },
   {
+    titre: "La roulette européenne",
+    dossier: "roulette-europeenne",
+    icone: "🎰",
+    categorie: "Probabilités",
+    theme: "probabilites",
+    description: "Placez vos mises, faites tourner la roulette et explorez les probabilités de gain.",
+    disponible: true,
+  },
+  {
     titre: "Monty Hall",
     dossier: "monty-hall",
     icone: "🚪",

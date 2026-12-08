@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Roulette européenne</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #f3f5f9;
+            color: #172b49;
+            font: 15px system-ui, sans-serif
+        }
+
+        header,
+        main {
+            max-width: 1200px;
+            margin: auto;
+            padding: 14px
+        }
+
+        h1,
+        h2,
+        p {
+            margin: 8px 0
+        }
+
+        a {
+            color: #2359a0
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+            padding: 8px;
+            border: 1px solid #b9c5d4;
+            border-radius: 7px
+        }
+
+        button {
+            cursor: pointer;
+            background: white;
+            color: inherit
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: default
+        }
+
+        .primary {
+            background: #2359a0;
+            color: white
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(240px, 340px) 1fr;
+            gap: 16px
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #dce2ec;
+            border-radius: 12px;
+            padding: 14px
+        }
+
+        .wheel {
+            position: relative;
+            max-width: 340px;
+            margin: auto
+        }
+
+        canvas {
+            width: 100%;
+            display: block
+        }
+
+        .pointer {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 24px solid #e9ad37;
+            z-index: 2
+        }
+
+        .stats,
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center
+        }
+
+        .stats>div {
+            flex: 1;
+            background: #eef2f7;
+            padding: 10px;
+            border-radius: 8px
+        }
+
+        .stats b {
+            display: block;
+            font-size: 19px
+        }
+
+        .tablewrap {
+            overflow-x: auto
+        }
+
+        .table {
+            min-width: 580px;
+            display: grid;
+            grid-template-columns: repeat(14, 1fr);
+            gap: 2px;
+            background: #075c36;
+            padding: 8px;
+            border-radius: 8px
+        }
+
+        .cell {
+            position: relative;
+            color: white;
+            background: #087044;
+            border: 1px solid #d9e9df;
+            border-radius: 2px;
+            padding: 10px 1px;
+            min-height: 42px
+        }
+
+        .red {
+            background: #b91c32
+        }
+
+        .black {
+            background: #17191e
+        }
+
+        .cell:hover {
+            outline: 2px solid #ffd26a;
+            z-index: 1
+        }
+
+        .chip {
+            position: absolute;
+            right: 1px;
+            bottom: 1px;
+            background: #ffe19a;
+            color: #172b49;
+            border-radius: 10px;
+            font-size: 10px;
+            padding: 1px 4px;
+            font-weight: bold
+        }
+
+        .betlist {
+            padding: 0;
+            list-style: none
+        }
+
+        .betlist li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid #eee;
+            padding: 5px
+        }
+
+        .betlist li span {
+            flex: 1
+        }
+
+        .muted {
+            color: #526078;
+            font-size: 13px
+        }
+
+        #result {
+            min-height: 48px;
+            font-weight: bold;
+            font-size: 18px
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%
+        }
+
+        td,
+        th {
+            text-align: left;
+            padding: 6px;
+            border-bottom: 1px solid #ddd
+        }
+
+        details {
+            margin-top: 12px
+        }
+
+        summary {
+            cursor: pointer
+        }
+
+        input {
+            width: 100px
+        }
+
+        #choice {
+            max-width: 100%;
+            flex: 1
+        }
+
+        @media(max-width:800px) {
+            .layout {
+                grid-template-columns: 1fr
+            }
+
+            .wheel {
+                max-width: 260px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header><a href="../">← Retour au portail</a>
+        <h1>Roulette européenne</h1>
+        <p class="muted">Simulation pédagogique — argent fictif, aucun dépôt ni retrait réel.</p>
+    </header>
+    <main>
+        <div class="layout">
+            <section class="panel">
+                <div class="wheel">
+                    <div class="pointer"></div><canvas id="wheel" width="700" height="700"
+                        aria-label="Roulette européenne"></canvas>
+                </div>
+                <p id="result" role="status" aria-live="polite">Placez vos mises.</p>
+                <div class="stats">
+                    <div>Capital<b id="balance"></b></div>
+                    <div>Mises<b id="stake"></b></div>
+                </div>
+                <p> Bilan réalisé : <b id="net"></b> · Tours : <b id="rounds">0</b></p><button class="primary"
+                    id="spin">Faire tourner</button> <label><input style="width:auto" type="checkbox" id="sound"
+                        checked> Son</label>
+                <hr><label>Capital initial <input id="initial" type="number" min="1" max="1000000" step="0.01"
+                        value="1000"></label> <button id="reset">Réinitialiser</button>
+            </section>
+            <section class="panel">
+                <h2>Tapis de jeu</h2>
+                <div class="controls"><label>Jeton ($) <input id="amount" type="number" min="0.01" max="1000000"
+                            step="0.01" value="10"></label><button id="undo">Annuler la dernière mise</button><button
+                        id="clear">Retirer les mises</button></div>
+                <p class="muted">Cliquez sur une case pour miser. Pour les mises à cheval, en carré et autres
+                    combinaisons, utilisez le sélecteur sous le tapis.</p>
+                <div class="tablewrap">
+                    <div class="table" id="table"></div>
+                </div>
+                <h2>Mises combinées</h2>
+                <div class="controls"><select id="type" aria-label="Type de mise"></select><select id="choice"
+                        aria-label="Numéros de la mise"></select><button id="add">Ajouter la mise</button></div>
+                <p id="odds" class="muted"></p>
+                <p id="notice" role="status" class="muted"></p>
+                <h2>Mises placées</h2>
+                <ul id="bets" class="betlist"></ul>
+                <details>
+                    <summary>Historique des tours</summary>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tour</th>
+                                <th>Numéro</th>
+                                <th>Mises</th>
+                                <th>Gain net</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history"></tbody>
+                    </table>
+                </details>
+                <details>
+                    <summary>Mathématiques et règles</summary>
+                    <p>37 numéros équiprobables. Le zéro fait perdre les mises extérieures simples. Les gains annoncés
+                        sont nets; la mise gagnante est également restituée. Sans partage ni prison, chaque mise
+                        classique a une espérance de −1/37 de son montant.</p>
+                </details>
+            </section>
+        </div>
+    </main>
+    <script>
+        'use strict'; const $ = id => document.getElementById(id), order = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26], reds = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]), nums = Array.from({ length: 36 }, (_, i) => i + 1), catalog = [], byId = new Map();
+        function add(type, label, n, pay) { const b = { id: String(catalog.length), type, label, n, pay }; catalog.push(b); byId.set(b.id, b); return b } const single = Array.from({ length: 37 }, (_, i) => add('Plein', String(i), [i], 35));
+        for (let c = 0; c < 12; c++) { let a = 3 * c + 1; for (let r = 0; r < 2; r++)add('Cheval', `${a + r} / ${a + r + 1}`, [a + r, a + r + 1], 17); if (c < 11) for (let r = 0; r < 3; r++)add('Cheval', `${a + r} / ${a + r + 3}`, [a + r, a + r + 3], 17); add('Transversale', `${a} – ${a + 2}`, [a, a + 1, a + 2], 11); if (c < 11) { for (let r = 0; r < 2; r++)add('Carré', `${a + r}, ${a + r + 1}, ${a + r + 3}, ${a + r + 4}`, [a + r, a + r + 1, a + r + 3, a + r + 4], 8); add('Sixain', `${a} – ${a + 5}`, Array.from({ length: 6 }, (_, i) => a + i), 5) } } for (let i = 1; i <= 3; i++)add('Cheval', `0 / ${i}`, [0, i], 17); add('Trio zéro', '0, 1, 2', [0, 1, 2], 11); add('Trio zéro', '0, 2, 3', [0, 2, 3], 11); add('Quatre premiers', '0, 1, 2, 3', [0, 1, 2, 3], 8);
+        const columns = [3, 2, 1].map(r => add('Colonne', `Colonne ${r}`, nums.filter(n => (n - r) % 3 === 0), 2)); const dozens = [0, 1, 2].map(i => add('Douzaine', `${i * 12 + 1} – ${i * 12 + 12}`, nums.slice(i * 12, i * 12 + 12), 2)); const outside = [add('Chance simple', '1 à 18', nums.slice(0, 18), 1), add('Chance simple', 'Pair', nums.filter(n => n % 2 === 0), 1), add('Chance simple', 'Rouge', nums.filter(n => reds.has(n)), 1), add('Chance simple', 'Noir', nums.filter(n => !reds.has(n)), 1), add('Chance simple', 'Impair', nums.filter(n => n % 2), 1), add('Chance simple', '19 à 36', nums.slice(18), 1)];
+        let balance = 100000, initial = balance, bets = [], rounds = 0, busy = false, angle = 0, audio; const money = c => (c / 100).toLocaleString('fr-CA', { style: 'currency', currency: 'CAD' }), stake = () => bets.reduce((s, b) => s + b.c, 0), color = n => n === 0 ? '#087044' : reds.has(n) ? '#b91c32' : '#17191e';
+        function cell(b, col, row, span = 1, rs = 1, cls = '') { const e = document.createElement('button'); e.className = 'cell ' + cls; e.style.gridColumn = `${col} / span ${span}`; e.style.gridRow = `${row} / span ${rs}`; e.dataset.bet = b.id; e.textContent = b.type === 'Colonne' ? '2 pour 1' : b.label; e.title = b.type + ' : ' + b.label; e.onclick = () => place(b); $('table').append(e) } cell(single[0], 1, 1, 1, 3); for (let r = 0; r < 3; r++) { for (let c = 0; c < 12; c++) { let n = 3 * c + 3 - r; cell(single[n], c + 2, r + 1, 1, 1, reds.has(n) ? 'red' : 'black') } cell(columns[r], 14, r + 1) } dozens.forEach((b, i) => cell(b, 2 + 4 * i, 4, 4)); outside.forEach((b, i) => cell(b, 2 + 2 * i, 5, 2, 1, i === 2 ? 'red' : i === 3 ? 'black' : ''));
+        for (const t of new Set(catalog.map(b => b.type))) $('type').add(new Option(t, t)); function choices() { $('choice').replaceChildren(); catalog.filter(b => b.type === $('type').value).forEach(b => $('choice').add(new Option(b.label, b.id))); odds() } function odds() { let b = byId.get($('choice').value); $('odds').textContent = b ? `${b.n.length}/37 chances · gain net ${b.pay} pour 1` : '' } $('type').onchange = choices; $('choice').onchange = odds; choices(); $('add').onclick = () => place(byId.get($('choice').value));
+        function place(b) { if (busy || !b) return; let c = Math.round(Number($('amount').value) * 100); if (!$('amount').reportValidity() || !Number.isSafeInteger(c) || c <= 0) return; if (c > balance - stake()) { $('notice').textContent = 'Capital disponible insuffisant.'; return } bets.push({ b, c }); $('notice').textContent = 'Mise ajoutée : ' + b.label; render() } function render() { $('balance').textContent = money(balance - stake()); $('stake').textContent = money(stake()); $('net').textContent = money(balance - initial); $('rounds').textContent = rounds; let grouped = new Map(); for (const x of bets) grouped.set(x.b.id, (grouped.get(x.b.id) || 0) + x.c); document.querySelectorAll('.cell').forEach(e => { e.querySelector('.chip')?.remove(); if (grouped.has(e.dataset.bet)) { let s = document.createElement('span'); s.className = 'chip'; s.textContent = money(grouped.get(e.dataset.bet)); e.append(s) } e.disabled = busy }); $('bets').replaceChildren(); for (const [id, c] of grouped) { let b = byId.get(id), li = document.createElement('li'), s = document.createElement('span'), x = document.createElement('button'); s.textContent = `${b.type} : ${b.label} — ${money(c)}`; x.textContent = 'Retirer'; x.disabled = busy; x.onclick = () => { bets = bets.filter(v => v.b.id !== id); render() }; li.append(s, x); $('bets').append(li) } for (const id of ['amount', 'type', 'choice', 'add', 'initial', 'reset']) $(id).disabled = busy; $('spin').disabled = busy || !bets.length; $('clear').disabled = $('undo').disabled = busy || !bets.length }
+        $('undo').onclick = () => { if (!busy) { bets.pop(); render() } }; $('clear').onclick = () => { if (!busy) { bets = []; render() } };
+        const ctx = $('wheel').getContext('2d'), tau = 2 * Math.PI, step = tau / 37; function draw() { ctx.clearRect(0, 0, 700, 700); ctx.save(); ctx.translate(350, 350); order.forEach((n, i) => { let a = angle + i * step; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 344, a - step / 2, a + step / 2); ctx.closePath(); ctx.fillStyle = color(n); ctx.fill(); ctx.strokeStyle = '#fff9'; ctx.stroke(); ctx.save(); ctx.rotate(a); ctx.translate(302, 0); ctx.rotate(Math.PI / 2); ctx.fillStyle = 'white'; ctx.font = 'bold 27px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(n, 0, 0); ctx.restore() }); ctx.beginPath(); ctx.arc(0, 0, 255, 0, tau); ctx.fillStyle = '#075c36'; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = '#d4ac58'; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = 'bold 32px system-ui'; ctx.textAlign = 'center'; ctx.fillText('37 cases', 0, 10); ctx.restore() } function tick() { if (!$('sound').checked || !audio) return; let o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime; o.frequency.value = 650; g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.001, t + .035); o.connect(g); g.connect(audio.destination); o.start(); o.stop(t + .04) } function randomIndex() { let a = new Uint32Array(1), limit = Math.floor(2 ** 32 / 37) * 37; do { crypto.getRandomValues(a) } while (a[0] >= limit); return a[0] % 37 }
+        $('spin').onclick = () => { if (busy || !bets.length) return; busy = true; render(); $('result').textContent = 'La roulette tourne…'; if ($('sound').checked) try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume() } catch { } let i = randomIndex(), start = angle, target = -Math.PI / 2 - i * step, delta = ((target - start) % tau + tau) % tau + 5 * tau, t0 = performance.now(), last = 0; function frame(t) { let p = Math.min(1, (t - t0) / 4200); angle = start + delta * (1 - (1 - p) ** 3); draw(); let k = Math.floor(angle / step); if (k !== last) { tick(); last = k } if (p < 1) { requestAnimationFrame(frame); return } let n = order[i], s = stake(), returned = bets.reduce((sum, x) => sum + (x.b.n.includes(n) ? x.c * (x.b.pay + 1) : 0), 0), net = returned - s; balance += net; rounds++; bets = []; busy = false; angle %= tau; $('result').textContent = `${n} — ${n === 0 ? 'zéro' : reds.has(n) ? 'rouge' : 'noir'} · gain net : ${net > 0 ? '+' : ''}${money(net)}`; let tr = document.createElement('tr'); for (const v of [rounds, n, money(s), money(net)]) { let td = document.createElement('td'); td.textContent = v; tr.append(td) } $('history').prepend(tr); $('notice').textContent = `Montant restitué : ${money(returned)}`; render() } requestAnimationFrame(frame) };
+        $('reset').onclick = () => { if (busy || !$('initial').reportValidity()) return; let c = Math.round(Number($('initial').value) * 100); if (!Number.isSafeInteger(c) || c <= 0) return; balance = initial = c; bets = []; rounds = 0; $('history').replaceChildren(); $('result').textContent = 'Placez vos mises.'; $('notice').textContent = ''; angle = 0; draw(); render() }; draw(); render();
+    </script>
+</body>
+
+</html>
