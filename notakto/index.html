@@ -168,10 +168,13 @@
             }
         }
     </style>
+
+<link rel="stylesheet" href="../commun/commun.css">
+<script defer src="../commun/commun.js"></script>
 </head>
 
 <body>
-    <main><a href="../">← Retour aux jeux</a>
+    <main><a class="elj-retour" href="../">← Retour au portail</a>
         <h1>Notakto — Une grille</h1>
         <p>Trois X alignés : vous perdez !</p>
         <nav aria-label="Onglets"><button class="active" data-tab="play">Jouer</button><button
@@ -235,6 +238,8 @@
         let analysis = 0; function analyze() { draw('analysisBoard', analysis, i => { analysis ^= 1 << i; analyze() }, false, dead(analysis) ? [] : best(analysis)); $('analysisText').textContent = dead(analysis) ? 'Partie terminée : un alignement existe déjà.' : winning(analysis) ? 'Position gagnante. Les coups gagnants sont encadrés.' : 'Position perdante : aucun coup ne garantit la victoire.'; } $('clearAnalysis').onclick = () => { analysis = 0; analyze() };
         document.querySelectorAll('nav button').forEach(b => b.onclick = () => { document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === b)); document.querySelectorAll('section').forEach(s => s.hidden = s.id !== b.dataset.tab) }); reset(); next(); analyze();
     </script>
+
+<div class="elj-credit" role="contentinfo">Énigmes, logique et jeux · 201-C33-ST</div>
 </body>
 
 </html>

@@ -291,10 +291,13 @@
             flex-wrap: wrap
         }
     </style>
+
+<link rel="stylesheet" href="../../commun/commun.css">
+<script defer src="../../commun/commun.js"></script>
 </head>
 
 <body>
-    <header><a href="../../">← Retour aux activités</a>
+    <header><a class="elj-retour" href="../../">← Retour au portail</a>
         <h1>Nim — Deux tas</h1>
         <div>Jeux de stratégie · Énigmes, logique et jeux</div>
     </header>
@@ -404,6 +407,8 @@
         $('start').onclick = start; $('random').onclick = () => { $('a').value = 1 + Math.floor(Math.random() * 20); $('b').value = 1 + Math.floor(Math.random() * 20); start() }; $('take').onclick = () => { if (!computer()) move({ i: selected, k: Number($('qty').value) }) }; $('hint').onclick = () => { const g = good(p, rule); $('hintText').textContent = g.length ? `Retirez ${g[0].k} jeton(s) du tas ${g[0].i ? 'B' : 'A'}.` : 'Position perdante si votre adversaire joue parfaitement.' };
         let answers = {}, revealed = false; function matrix() { const n = Number($('size').value), r = $('erule').value, m = $('matrix'); m.style.gridTemplateColumns = `repeat(${n + 1}, minmax(28px,1fr))`; m.replaceChildren(); const label = t => { const s = document.createElement('span'); s.textContent = t; m.append(s) }; label('A / B'); for (let j = 0; j < n; j++)label(j); for (let i = 0; i < n; i++) { label(i); for (let j = 0; j < n; j++) { const key = `${i},${j}`, v = revealed ? (losing([i, j], r) ? 2 : 1) : answers[key] || 0, b = document.createElement('button'); b.textContent = ['·', 'G', 'P'][v]; b.className = ['', 'win', 'lose'][v]; b.setAttribute('aria-label', `Position ${i}, ${j} : ${['indéterminée', 'gagnante', 'perdante'][v]}`); b.disabled = revealed; b.onclick = () => { answers[key] = (v + 1) % 3; matrix() }; m.append(b) } } $('reveal').textContent = revealed ? 'Masquer la correction' : 'Afficher la correction' } function clear() { answers = {}; revealed = false; $('score').textContent = ''; matrix() } $('clear').onclick = clear; $('size').onchange = clear; $('erule').onchange = clear; $('reveal').onclick = () => { revealed = !revealed; matrix() }; $('check').onclick = () => { let total = 0, correct = 0; for (const [k, v] of Object.entries(answers)) { if (!v) continue; total++; if (v === (losing(k.split(',').map(Number), $('erule').value) ? 2 : 1)) correct++ } $('score').textContent = `${correct} réponse(s) correcte(s) sur ${total} position(s) classée(s), parmi ${Number($('size').value) ** 2} positions.` }; document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-tab]').forEach(x => { const active = x === b; x.setAttribute('aria-selected', active); x.classList.toggle('secondary', !active); $(x.dataset.tab).hidden = !active }) }); start(); matrix();
     </script>
+
+<div class="elj-credit" role="contentinfo">Énigmes, logique et jeux · 201-C33-ST</div>
 </body>
 
 </html>

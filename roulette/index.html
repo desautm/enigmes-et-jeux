@@ -145,8 +145,10 @@
         }
     }
 </style>
-<main><a href="../" style="display:inline-block;margin-bottom:16px;color:#2359a0;font:600 15px system-ui,sans-serif">←
-        Retour au portail</a>
+
+<link rel="stylesheet" href="../commun/commun.css">
+<script defer src="../commun/commun.js"></script>
+<main><a class="elj-retour" href="../">← Retour au portail</a>
     <h1>La roulette</h1>
     <div class="layout">
         <div class="wheel">
@@ -178,4 +180,6 @@
     $('spin').onclick = () => { if (busy || !$('bet').reportValidity()) return; let bet = Math.round(Number($('bet').value) * 100) / 100; if (!Number.isFinite(bet) || bet <= 0) return; if ($('sound').checked) { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume() } catch (e) { } } busy = true; $('spin').disabled = $('bet').disabled = $('reset').disabled = true; $('result').textContent = 'La roue tourne…'; let i = randomIndex(), start = angle, target = -Math.PI / 2 - i * step + (Math.random() - .5) * step * .8; let delta = ((target - start) % tau + tau) % tau + tau * 5; let t0 = performance.now(), last = Math.floor(angle / step); function frame(t) { let p = Math.min(1, (t - t0) / 4800); angle = start + delta * (1 - Math.pow(1 - p, 3)); draw(); let k = Math.floor(angle / step); if (k !== last) { tick(); last = k } if (p < 1) { requestAnimationFrame(frame); return } angle %= tau; let payout = i === 0 ? 100 : i % 3 === 0 ? 0 : i % 3 === 1 ? 20 : 50; let gain = Math.round((payout - bet) * 100) / 100; count++; total = Math.round((total + gain) * 100) / 100; $('count').textContent = count; $('total').textContent = money(total); $('result').textContent = 'Case ' + (i + 1) + ' : ' + (gain < 0 ? '−' + money(-gain) : gain > 0 ? '+' + money(gain) : money(0)) + ' (net)'; $('result').style.color = gain < 0 ? '#a32c25' : gain > 0 ? '#23703c' : '#555'; busy = false; $('spin').disabled = $('bet').disabled = $('reset').disabled = false } $('result').style.color = ''; requestAnimationFrame(frame) }; $('reset').onclick = () => { count = total = 0; $('count').textContent = '0'; $('total').textContent = money(0); $('result').textContent = 'À vous de jouer !'; $('result').style.color = ''; angle = -Math.PI / 2 - 17 * step; draw() }; draw();
 </script>
 
+
+<div class="elj-credit" role="contentinfo">Énigmes, logique et jeux · 201-C33-ST</div>
 </html>

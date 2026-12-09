@@ -185,10 +185,13 @@
             color: #526078
         }
     </style>
+
+<link rel="stylesheet" href="../commun/commun.css">
+<script defer src="../commun/commun.js"></script>
 </head>
 
 <body>
-    <main><a href="../">← Retour au portail</a>
+    <main><a class="elj-retour" href="../">← Retour au portail</a>
         <header><small>ÉNIGMES, LOGIQUE ET JEUX · PROBABILITÉS</small>
             <h1>Le paradoxe des anniversaires</h1>Combien de personnes faut-il pour observer un anniversaire commun ?
         </header>
@@ -252,6 +255,8 @@
         graph.addEventListener('keydown', e => { const values = { ArrowLeft: n - 1, ArrowDown: n - 1, ArrowRight: n + 1, ArrowUp: n + 1, Home: 2, End: 100 }; if (Object.hasOwn(values, e.key)) { e.preventDefault(); setSize(values[e.key]); } });
         render(); drawTheory();
     </script>
+
+<div class="elj-credit" role="contentinfo">Énigmes, logique et jeux · 201-C33-ST</div>
 </body>
 
 </html>

@@ -230,10 +230,13 @@
             }
         }
     </style>
+
+<link rel="stylesheet" href="../commun/commun.css">
+<script defer src="../commun/commun.js"></script>
 </head>
 
 <body>
-    <header><a href="../">← Retour au portail</a>
+    <header><a class="elj-retour" href="../">← Retour au portail</a>
         <h1>Roulette européenne</h1>
         <p class="muted">Simulation pédagogique — argent fictif, aucun dépôt ni retrait réel.</p>
     </header>
@@ -309,6 +312,8 @@
         $('spin').onclick = () => { if (busy || !bets.length) return; busy = true; render(); $('result').textContent = 'La roulette tourne…'; if ($('sound').checked) try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume() } catch { } let i = randomIndex(), start = angle, target = -Math.PI / 2 - i * step, delta = ((target - start) % tau + tau) % tau + 5 * tau, t0 = performance.now(), last = 0; function frame(t) { let p = Math.min(1, (t - t0) / 4200); angle = start + delta * (1 - (1 - p) ** 3); draw(); let k = Math.floor(angle / step); if (k !== last) { tick(); last = k } if (p < 1) { requestAnimationFrame(frame); return } let n = order[i], s = stake(), returned = bets.reduce((sum, x) => sum + (x.b.n.includes(n) ? x.c * (x.b.pay + 1) : 0), 0), net = returned - s; balance += net; rounds++; bets = []; busy = false; angle %= tau; $('result').textContent = `${n} — ${n === 0 ? 'zéro' : reds.has(n) ? 'rouge' : 'noir'} · gain net : ${net > 0 ? '+' : ''}${money(net)}`; let tr = document.createElement('tr'); for (const v of [rounds, n, money(s), money(net)]) { let td = document.createElement('td'); td.textContent = v; tr.append(td) } $('history').prepend(tr); $('notice').textContent = `Montant restitué : ${money(returned)}`; render() } requestAnimationFrame(frame) };
         $('reset').onclick = () => { if (busy || !$('initial').reportValidity()) return; let c = Math.round(Number($('initial').value) * 100); if (!Number.isSafeInteger(c) || c <= 0) return; balance = initial = c; bets = []; rounds = 0; $('history').replaceChildren(); $('result').textContent = 'Placez vos mises.'; $('notice').textContent = ''; angle = 0; draw(); render() }; draw(); render();
     </script>
+
+<div class="elj-credit" role="contentinfo">Énigmes, logique et jeux · 201-C33-ST</div>
 </body>
 
 </html>

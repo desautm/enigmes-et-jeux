@@ -255,10 +255,13 @@
             .board .tile { padding: 1px; }
         }
     </style>
+
+<link rel="stylesheet" href="../commun/commun.css">
+<script defer src="../commun/commun.js"></script>
 </head>
 
 <body>
-    <header><a href="../">← Retour au portail</a>
+    <header><a class="elj-retour" href="../">← Retour au portail</a>
         <h1>SET – Le défi des 12 cartes</h1>
         <p>Observez, comparez et trouvez les SET.</p>
     </header>
@@ -325,6 +328,8 @@
         function generate() { const token = ++generation, target = Number($('target').value); $('new').disabled = true; $('target').disabled = true; message('Recherche d’une grille…'); let attempts = 0; function batch() { if (token !== generation) return; for (let i = 0; i < 500; i++) { const h = sample(), s = allSets(h); attempts++; if (s.length === target) { hand = h; sets = s; selected = []; found = new Set(); highlight = []; shown = false; render(); message(target === 0 ? 'Défi : vérifiez qu’aucun SET n’est possible.' : 'Sélectionnez trois cartes.'); $('new').disabled = false; $('target').disabled = false; return } } if (attempts >= 200000) { message('Aucune grille trouvée. Réessayez.', 'bad'); $('new').disabled = false; $('target').disabled = false; return } setTimeout(batch, 0) } batch() }
         $('new').onclick = generate; $('target').onchange = generate; $('clear').onclick = () => { selected = []; highlight = []; message(''); render() }; $('reveal').onclick = () => { shown = !shown; highlight = []; selected = []; message(''); render() }; generate();
     </script>
+
+<div class="elj-credit" role="contentinfo">Énigmes, logique et jeux · 201-C33-ST</div>
 </body>
 
 </html>

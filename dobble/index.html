@@ -275,10 +275,13 @@
             }
         }
     </style>
+
+<link rel="stylesheet" href="../commun/commun.css">
+<script defer src="../commun/commun.js"></script>
 </head>
 
 <body>
-    <header><a href="../">← Retour au portail</a>
+    <header><a class="elj-retour" href="../">← Retour au portail</a>
         <h1>Dobble – Le défi du symbole commun</h1>
     </header>
     <main>
@@ -331,6 +334,8 @@
         $('trainTab').onclick = () => showTab(false); $('galleryTab').onclick = () => showTab(true);
         $('printDeck').onclick = () => { const area = $('printArea'); area.replaceChildren(); for (let i = 0; i < deck.length; i += 6) { const sheet = document.createElement('section'); sheet.className = 'print-sheet'; const title = document.createElement('p'); title.className = 'print-title'; title.textContent = 'Dobble – Énigmes, logique et jeux • ' + (Math.floor(i / 6) + 1) + ' / 10'; const grid = document.createElement('div'); grid.className = 'print-grid'; for (let j = i; j < Math.min(i + 6, deck.length); j++)grid.append(staticCard(j, true)); sheet.append(title, grid); area.append(sheet) } window.print() };
     </script>
+
+<div class="elj-credit" role="contentinfo">Énigmes, logique et jeux · 201-C33-ST</div>
 </body>
 
 </html>

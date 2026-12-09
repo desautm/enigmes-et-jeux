@@ -1,0 +1,12 @@
+/* Navigation commune, sans modifier les styles des jeux. */
+a.elj-retour {
+  display: inline-flex !important; align-items: center; gap: 8px;
+  padding: 10px 16px; margin: 0 0 10px; border-radius: 8px;
+  background: #153e35 !important; color: white !important;
+  font: 600 15px/1.4 system-ui, sans-serif !important;
+  text-decoration: none !important; border: 1px solid #ffffff55;
+}
+a.elj-retour:hover { background: #24654f !important; }
+a.elj-retour:focus-visible { outline: 3px solid #d5ad6a; outline-offset: 3px; }
+.elj-credit { display: block; text-align: center; font: 14px/1.5 system-ui, sans-serif; padding: 12px; color: #64748b; flex: none; }
+@media print { .elj-retour, .elj-credit { display: none !important; } }
