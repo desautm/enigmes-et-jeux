@@ -99,19 +99,28 @@ const jeux = [
     description:
       "Découvrez des dés qui se battent les uns les autres en cycle.",
   },
-  {
+  /* {
     titre: "La marche aléatoire",
     icone: "👣",
     theme: "probabilites",
     description:
       "Simulez des déplacements au hasard et observez leur distribution.",
-  },
+  }, */
   {
     titre: "SET",
     dossier: "set",
     icone: "🃏",
     theme: "combinatoire",
     description: "Observez les cartes et trouvez tous les SET parmi les 12 cartes proposées.",
+    disponible: true,
+  },
+  {
+    titre: "Le tour de magie des cinq cartes",
+    dossier: "tour-magie-5-cartes",
+    icone: "🃏",
+    categorie: "Magie et mathématiques",
+    theme: "nombres",
+    description: "Découvrez comment deviner une carte cachée grâce au principe des tiroirs et aux permutations.",
     disponible: true,
   },
   {

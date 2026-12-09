@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#123f34">
+    <title>Le tour des cinq cartes — Énigmes, logique et jeux</title>
+    <style>
+        :root {
+            --green: #123f34;
+            --green2: #1e6854;
+            --gold: #d5ad6a;
+            --bg: #f6f7f4;
+            --ink: #213730;
+            --muted: #66766f;
+            --line: #dce5df;
+            --red: #bd4249;
+            --shadow: 0 14px 40px rgba(13, 54, 41, .09)
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif
+        }
+
+        button,
+        input {
+            font: inherit
+        }
+
+        button {
+            cursor: pointer
+        }
+
+        a {
+            color: inherit
+        }
+
+        .top {
+            background: linear-gradient(125deg, #10382f, #236a55);
+            color: white;
+            padding: 20px max(18px, calc((100vw - 1130px)/2));
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px
+        }
+
+        .top a {
+            color: #e9efe9;
+            text-decoration: none;
+            font-weight: 600
+        }
+
+        .top .eyebrow {
+            color: #c9e0d5;
+            font-size: .84rem
+        }
+
+        .top .brand {
+            font-weight: 800;
+            font-size: 1.15rem
+        }
+
+        .wrap {
+            max-width: 1130px;
+            margin: auto;
+            padding: 30px 18px 80px
+        }
+
+        h1 {
+            font-size: clamp(1.8rem, 4vw, 2.9rem);
+            line-height: 1.15;
+            margin: 0 0 12px
+        }
+
+        h2 {
+            font-size: 1.35rem;
+            margin: 0 0 12px
+        }
+
+        h3 {
+            font-size: 1.05rem;
+            margin: 0 0 10px
+        }
+
+        .lede {
+            color: var(--muted);
+            max-width: 760px;
+            margin: 0 0 22px
+        }
+
+        .intro {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px
+        }
+
+        .pill {
+            border: 1px solid #c5dbcf;
+            background: #e8f2eb;
+            color: #24624b;
+            border-radius: 100px;
+            font-size: .82rem;
+            font-weight: 700;
+            padding: 7px 12px;
+            white-space: nowrap
+        }
+
+        .tabs {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+            margin: 22px 0 19px;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 10px
+        }
+
+        .tab {
+            background: transparent;
+            color: #4a6056;
+            border: 0;
+            border-radius: 10px;
+            padding: 11px 17px;
+            font-weight: 700
+        }
+
+        .tab[aria-selected=true] {
+            background: var(--green);
+            color: white
+        }
+
+        .panel {
+            display: none
+        }
+
+        .panel.active {
+            display: block
+        }
+
+        .surface {
+            background: white;
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow);
+            border-radius: 17px;
+            padding: clamp(16px, 2.5vw, 27px);
+            margin-bottom: 19px
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap
+        }
+
+        .split {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap
+        }
+
+        .btn {
+            border: 1px solid var(--green);
+            background: var(--green);
+            color: white;
+            padding: 11px 17px;
+            border-radius: 10px;
+            font-weight: 700
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--green2)
+        }
+
+        .btn.alt {
+            background: #fff;
+            color: var(--green)
+        }
+
+        .btn.alt:hover:not(:disabled) {
+            background: #ecf4ee
+        }
+
+        .btn:disabled {
+            opacity: .45;
+            cursor: not-allowed
+        }
+
+        .btn.small {
+            padding: 7px 12px;
+            font-size: .9rem
+        }
+
+        .toggle {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        .toggle input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--green)
+        }
+
+        .status {
+            background: #eaf4ee;
+            border-radius: 10px;
+            padding: 11px 14px;
+            color: #24533f;
+            margin: 10px 0 18px;
+            font-weight: 600
+        }
+
+        .status.warn {
+            background: #fff3e4;
+            color: #80542e
+        }
+
+        .suit-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.08rem;
+            font-weight: 750;
+            margin: 18px 0 9px
+        }
+
+        .suit-title.red {
+            color: #b3434b
+        }
+
+        .suit-title.black {
+            color: #263b36
+        }
+
+        .deck {
+            display: grid;
+            grid-template-columns: repeat(13, minmax(0, 1fr));
+            gap: 7px
+        }
+
+        .playing-card {
+            position: relative;
+            background: white;
+            border: 2px solid #d7dfda;
+            border-radius: 8px;
+            aspect-ratio: 2.5/3.55;
+            min-width: 0;
+            overflow: hidden;
+            box-shadow: 0 2px 5px #183b3020;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3px;
+            touch-action: manipulation;
+            transition: transform .12s, border-color .12s, box-shadow .12s
+        }
+
+        .playing-card .corner {
+            position: absolute;
+            top: 4px;
+            left: 5px;
+            font-size: clamp(.52rem, 1.15vw, .86rem);
+            line-height: 1;
+            font-weight: 800;
+            text-align: center
+        }
+
+        .playing-card .corner.bottom {
+            top: auto;
+            left: auto;
+            bottom: 4px;
+            right: 5px;
+            transform: rotate(180deg)
+        }
+
+        .playing-card .center {
+            font-size: clamp(1rem, 2.1vw, 1.9rem);
+            line-height: 1
+        }
+
+        .playing-card.red {
+            color: #b83b44
+        }
+
+        .playing-card.black {
+            color: #263f36
+        }
+
+        .playing-card.selected {
+            border-color: #d2a14b;
+            box-shadow: 0 0 0 2px #d2a14b65;
+            transform: translateY(-3px);
+            background: #fffaf0
+        }
+
+        .playing-card.selected:after {
+            content: '✓';
+            position: absolute;
+            top: 1px;
+            right: 3px;
+            background: #1e775b;
+            color: white;
+            border-radius: 100%;
+            font-size: .7rem;
+            padding: 0 5px
+        }
+
+        .playing-card:disabled {
+            opacity: .28;
+            cursor: not-allowed
+        }
+
+        .playing-card:focus-visible,
+        .btn:focus-visible,
+        .tab:focus-visible {
+            outline: 3px solid #d9a645;
+            outline-offset: 2px
+        }
+
+        .chosen {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 10px 0 20px
+        }
+
+        .chosen .playing-card {
+            width: 76px;
+            flex: none
+        }
+
+        .display {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            max-width: 800px;
+            margin: 12px auto 20px
+        }
+
+        .display .playing-card {
+            pointer-events: none;
+            border-radius: 14px;
+            box-shadow: 0 8px 26px #041c1440
+        }
+
+        .display .playing-card .center {
+            font-size: clamp(2rem, 6vw, 5rem)
+        }
+
+        .display .playing-card .corner {
+            font-size: clamp(.85rem, 2vw, 1.55rem)
+        }
+
+        .stage {
+            background: radial-gradient(ellipse at 50% 10%, #2d705b, #123d32 75%);
+            border-radius: 17px;
+            padding: 25px 17px;
+            color: #fff;
+            text-align: center;
+            margin: 14px 0
+        }
+
+        .stage .subtitle {
+            color: #c7e2d6
+        }
+
+        .stage h2 {
+            color: #fff
+        }
+
+        .answer {
+            max-width: 230px;
+            margin: 13px auto
+        }
+
+        .answer .playing-card {
+            width: 100%;
+            pointer-events: none;
+            border-radius: 15px;
+            box-shadow: 0 15px 40px #0004
+        }
+
+        .answer .playing-card .center {
+            font-size: 5rem
+        }
+
+        .answer .playing-card .corner {
+            font-size: 1.6rem
+        }
+
+        .hidden-card {
+            aspect-ratio: 2.5/3.55;
+            background: repeating-linear-gradient(45deg, #205f50, #205f50 9px, #2c7963 9px, #2c7963 18px);
+            border: 5px solid white;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            color: white;
+            font-size: 4rem
+        }
+
+        .muted {
+            color: var(--muted)
+        }
+
+        .note {
+            border-left: 4px solid #d0a561;
+            padding: 10px 14px;
+            background: #faf7ed;
+            border-radius: 0 8px 8px 0
+        }
+
+        .exercise {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            max-width: 650px
+        }
+
+        .exercise .playing-card {
+            pointer-events: none
+        }
+
+        .exercise .playing-card .center {
+            font-size: clamp(1.9rem, 4vw, 3.2rem)
+        }
+
+        .exercise .playing-card .corner {
+            font-size: clamp(.76rem, 1.8vw, 1.2rem)
+        }
+
+        .option-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 9px
+        }
+
+        .option-grid button {
+            background: #f1f6f2;
+            border: 1px solid #cedbd1;
+            padding: 12px 6px;
+            border-radius: 10px;
+            font-weight: 700
+        }
+
+        .option-grid button:hover {
+            background: #e3efe6
+        }
+
+        .option-grid button:disabled {
+            opacity: .5
+        }
+
+        .score {
+            color: var(--green2);
+            font-weight: 800
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px
+        }
+
+        .step {
+            background: #f1f6f2;
+            border-radius: 12px;
+            padding: 15px
+        }
+
+        .step strong {
+            display: block;
+            margin-bottom: 7px
+        }
+
+        .perms {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            max-width: 600px
+        }
+
+        .perms div {
+            background: #f2f5f1;
+            border-radius: 9px;
+            padding: 9px;
+            text-align: center;
+            font-weight: 600
+        }
+
+        .small-print {
+            font-size: .91rem
+        }
+
+        .hint {
+            font-weight: 700;
+            color: #27664e
+        }
+
+        .mode-notice {
+            font-size: .9rem;
+            color: #4c6556
+        }
+
+        .separator {
+            border: 0;
+            border-top: 1px solid var(--line);
+            margin: 22px 0
+        }
+
+        .back {
+            margin-top: 25px;
+            display: inline-flex;
+            color: var(--green2);
+            font-weight: 650
+        }
+
+        .feedback {
+            min-height: 27px;
+            font-weight: 700
+        }
+
+        .feedback.ok {
+            color: #22865a
+        }
+
+        .feedback.bad {
+            color: #b84548
+        }
+
+        .empty {
+            border: 2px dashed #cbd8cf;
+            padding: 14px;
+            border-radius: 11px;
+            color: #71857a
+        }
+
+        .hide {
+            display: none !important
+        }
+
+        .color-key {
+            display: flex;
+            align-items: center;
+            gap: 6px
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block
+        }
+
+        .fancy {
+            font-size: 1.4rem;
+            color: #dcb56c
+        }
+
+        .sample {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 12px 0
+        }
+
+        .sample .playing-card {
+            width: 88px;
+            pointer-events: none
+        }
+
+        .sample .playing-card .center {
+            font-size: 2.5rem
+        }
+
+        .sample .playing-card .corner {
+            font-size: .83rem
+        }
+
+        code {
+            background: #edf3ed;
+            padding: 1px 5px;
+            border-radius: 5px
+        }
+
+        @media(max-width:720px) {
+            .deck {
+                grid-template-columns: repeat(7, minmax(0, 1fr))
+            }
+
+            .playing-card .center {
+                font-size: 1.4rem
+            }
+
+            .playing-card .corner {
+                font-size: .76rem
+            }
+
+            .intro {
+                align-items: flex-start
+            }
+
+            .steps {
+                grid-template-columns: 1fr
+            }
+
+            .option-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr))
+            }
+
+            .top {
+                padding: 15px 18px
+            }
+
+            .wrap {
+                padding: 22px 13px 50px
+            }
+
+            .display {
+                gap: 7px
+            }
+
+            .stage {
+                padding: 19px 9px
+            }
+
+            .display .playing-card .center {
+                font-size: 2.6rem
+            }
+
+            .display .playing-card .corner {
+                font-size: 1rem
+            }
+        }
+
+        @media(max-width:410px) {
+            .deck {
+                grid-template-columns: repeat(7, minmax(0, 1fr));
+                gap: 4px
+            }
+
+            .playing-card {
+                border-radius: 5px
+            }
+
+            .playing-card .center {
+                font-size: 1.13rem
+            }
+
+            .playing-card .corner {
+                font-size: .61rem;
+                top: 3px;
+                left: 3px
+            }
+
+            .playing-card .corner.bottom {
+                bottom: 3px;
+                right: 3px
+            }
+
+            .chosen .playing-card {
+                width: 57px
+            }
+
+            .option-grid {
+                gap: 6px
+            }
+
+            .tab {
+                padding: 9px 12px
+            }
+        }
+
+        header {
+            background: var(--green);
+            color: white;
+            padding: 15px 18px
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600
+        }
+
+        header a:hover {
+            text-decoration: underline
+        }
+    </style>
+</head>
+
+<body>
+    <header><a href="../">← Retour au portail</a></header>
+    <main class="wrap">
+        <div class="intro">
+            <div>
+                <h1>Le tour des cinq cartes</h1>
+                <p class="lede">Choisissez cinq cartes. Le magicien en dissimule une et présente les quatre autres dans
+                    un ordre bien précis. Parviendrez-vous à comprendre son secret&nbsp;?</p>
+            </div><span class="pill">Magie &amp; combinatoire</span>
+        </div>
+        <nav class="tabs" aria-label="Sections" role="tablist"><button class="tab" role="tab" aria-selected="true"
+                data-tab="jouer">✨ Jouer</button><button class="tab" role="tab" aria-selected="false"
+                data-tab="explorer">🔍 Explorer</button><button class="tab" role="tab" aria-selected="false"
+                data-tab="comprendre">💡 Comprendre</button></nav>
+        <section id="jouer" class="panel active" role="tabpanel">
+            <div id="selection-stage" class="surface">
+                <div class="split">
+                    <div>
+                        <h2>1. Choisissez cinq cartes</h2>
+                        <p class="muted">Sélectionnez exactement cinq cartes parmi les 52 cartes du jeu.</p>
+                    </div><label class="toggle"><input type="checkbox" id="presentation" checked>Mode
+                        présentation</label>
+                </div>
+                <div class="status" id="selection-status">0 carte sélectionnée sur 5.</div>
+                <div id="deck"></div>
+                <hr class="separator">
+                <h3>Votre sélection</h3>
+                <div class="chosen" id="selected-preview">
+                    <div class="empty">Aucune carte sélectionnée.</div>
+                </div>
+                <div class="split"><button class="btn alt" id="clear">Effacer la sélection</button><button class="btn"
+                        id="prepare" disabled>Préparer le tour →</button></div>
+            </div>
+            <div id="reveal-stage" class="surface hide">
+                <div class="split">
+                    <div>
+                        <h2>2. Présentez les quatre cartes</h2>
+                        <p class="muted">Le magicien présente quatre cartes dans un ordre précis.</p>
+                    </div><label class="toggle"><input type="checkbox" id="presentation2" checked>Mode
+                        présentation</label>
+                </div>
+                <div class="stage">
+                    <p class="subtitle">Quatre cartes visibles</p>
+                    <div class="display" id="visible-cards"></div>
+                    <p id="visible-details" class="subtitle hide"></p><button class="btn" id="reveal">🔮 Révéler la
+                        cinquième carte</button>
+                    <div id="answer-zone" class="hide">
+                        <h2 style="margin-top:20px">La carte cachée était…</h2>
+                        <div class="answer" id="answer-card"></div>
+                        <h2 id="answer-name"></h2>
+                        <p id="magic-detail" class="subtitle"></p>
+                    </div>
+                </div>
+                <div class="row"><button class="btn alt" id="restart">↻ Recommencer un nouveau tour</button><button
+                        class="btn alt" id="explain-current">Comprendre ce tour</button></div>
+            </div>
+        </section>
+        <section id="explorer" class="panel" role="tabpanel">
+            <div class="surface">
+                <h2>À vous de deviner la carte cachée</h2>
+                <p class="muted">Vous connaissez les quatre cartes présentées dans l'ordre choisi par le magicien.
+                    Quelle est la cinquième carte&nbsp;?</p>
+                <div class="exercise" id="practice-cards"></div>
+                <div class="status" id="practice-message">La première carte indique la couleur de la carte cachée. Les
+                    trois autres permettent de calculer sa valeur.</div>
+                <h3>Choisissez votre réponse</h3>
+                <div id="practice-options" class="option-grid"></div>
+                <p class="feedback" id="practice-feedback" aria-live="polite"></p>
+                <div class="row"><button class="btn" id="practice-next">Nouvel exercice</button><button class="btn alt"
+                        id="practice-help">Afficher un indice</button><span class="score" id="practice-score">0 bonne
+                        réponse / 0 essai</span></div>
+                <p id="practice-hint" class="note hide"></p>
+            </div>
+        </section>
+        <section id="comprendre" class="panel" role="tabpanel">
+            <div class="surface">
+                <h2>Le secret mathématique</h2>
+                <p>Le magicien et son assistant suivent une méthode qui permet de transmettre l'identité d'une carte
+                    cachée grâce à <strong>quatre cartes visibles</strong>, sans parole ni geste secret.</p>
+                <div class="steps">
+                    <div class="step"><strong>1. Une couleur commune</strong>Parmi cinq cartes et quatre couleurs
+                        possibles (trèfle, carreau, cœur, pique), au moins deux cartes ont la même couleur.</div>
+                    <div class="step"><strong>2. Un écart de 1 à 6</strong>En choisissant laquelle des deux cartes
+                        montrer d'abord, on peut coder un déplacement circulaire de 1 à 6 parmi les treize valeurs.
+                    </div>
+                    <div class="step"><strong>3. Six permutations</strong>Les trois cartes restantes se rangent de
+                        <strong>3! = 6</strong> manières. Leur ordre encode le déplacement.</div>
+                </div>
+                <h3 style="margin-top:24px">L'ordre des couleurs et des valeurs</h3>
+                <p>Les valeurs suivent l'ordre circulaire As, 2, 3, …, 10, Valet, Dame, Roi, puis reviennent à l'As.
+                    Pour départager deux cartes de même valeur, le programme utilise : <strong>Trèfle &lt; Carreau &lt;
+                        Cœur &lt; Pique</strong>.</p>
+                <h3>Correspondance des six permutations</h3>
+                <p>Après avoir trié les trois cartes restantes dans l'ordre croissant (notées A, B, C), on les présente
+                    ainsi :</p>
+                <div class="perms">
+                    <div>1 → A B C</div>
+                    <div>2 → A C B</div>
+                    <div>3 → B A C</div>
+                    <div>4 → B C A</div>
+                    <div>5 → C A B</div>
+                    <div>6 → C B A</div>
+                </div>
+                <div class="note" style="margin-top:22px">La première carte donne la <strong>couleur</strong> et le
+                    point de départ. La permutation des trois autres cartes donne le <strong>déplacement</strong> à
+                    effectuer pour trouver la carte cachée.</div>
+            </div>
+            <div class="surface">
+                <h2>Analyse du dernier tour</h2>
+                <div id="analysis-area">
+                    <p class="muted">Préparez d'abord un tour dans l'onglet Jouer pour obtenir une analyse
+                        personnalisée.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    <script>
+        'use strict';
+        const VALUES = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'V', 'D', 'R'];
+        const SUITS = ['T', 'K', 'C', 'P'];
+        const SYMBOL = { T: '♣', K: '♦', C: '♥', P: '♠' };
+        const SUIT_NAME = { T: 'Trèfle', K: 'Carreau', C: 'Cœur', P: 'Pique' };
+        const VAL_NAME = { A: 'As', V: 'Valet', D: 'Dame', R: 'Roi' };
+        const PERMS = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+        const DECK = SUITS.flatMap(s => VALUES.map(v => v + s));
+        let selected = [], current = null, revealed = false, practice = null, score = { ok: 0, all: 0 };
+        const $ = id => document.getElementById(id);
+        function value(code) { return VALUES.indexOf(code.slice(0, -1)) + 1 }
+        function suit(code) { return code.at(-1) }
+        function compare(a, b) { return value(a) - value(b) || SUITS.indexOf(suit(a)) - SUITS.indexOf(suit(b)) }
+        function describe(code) { const v = code.slice(0, -1); return `${VAL_NAME[v] || v} de ${SUIT_NAME[suit(code)]}` }
+        function face(code, extra = '') { const v = code.slice(0, -1), s = suit(code), sym = SYMBOL[s], red = s === 'C' || s === 'K'; return `<span class="corner">${v}<br>${sym}</span><span class="center" aria-hidden="true">${sym}</span><span class="corner bottom">${v}<br>${sym}</span>` }
+        function cardEl(code, { interactive = false, chosen = false } = {}) { const el = document.createElement(interactive ? 'button' : 'div'); el.className = `playing-card ${['C', 'K'].includes(suit(code)) ? 'red' : 'black'}${chosen ? ' selected' : ''}`; el.innerHTML = face(code); el.setAttribute('aria-label', describe(code)); if (interactive) { el.type = 'button'; el.setAttribute('aria-pressed', String(chosen)); el.disabled = selected.length === 5 && !chosen; el.addEventListener('click', () => toggleCard(code)) } else { el.setAttribute('role', 'img') } return el }
+        function setTab(id) { document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === id))); document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === id)); }
+        document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+        function renderDeck() { const container = $('deck'); container.replaceChildren(); for (const s of SUITS) { const heading = document.createElement('div'); heading.className = `suit-title ${['C', 'K'].includes(s) ? 'red' : 'black'}`; heading.textContent = SYMBOL[s] + ' ' + SUIT_NAME[s]; const grid = document.createElement('div'); grid.className = 'deck'; for (const v of VALUES) grid.appendChild(cardEl(v + s, { interactive: true, chosen: selected.includes(v + s) })); container.append(heading, grid) } $('selection-status').textContent = `${selected.length} carte${selected.length > 1 ? 's' : ''} sélectionnée${selected.length > 1 ? 's' : ''} sur 5.`; $('prepare').disabled = selected.length !== 5; $('clear').disabled = !selected.length; const preview = $('selected-preview'); preview.replaceChildren(); if (!selected.length) { let p = document.createElement('div'); p.className = 'empty'; p.textContent = 'Aucune carte sélectionnée.'; preview.append(p) } else selected.forEach(c => preview.append(cardEl(c))) }
+        function toggleCard(code) { if (selected.includes(code)) selected = selected.filter(x => x !== code); else if (selected.length < 5) selected.push(code); renderDeck() }
+        function encode(cards) { if (cards.length !== 5 || new Set(cards).size !== 5) throw Error('Il faut cinq cartes distinctes.'); let seen = new Set(), hidden = null, first = null; for (const code of cards) { if (seen.has(suit(code))) { hidden = code; first = cards.find(x => suit(x) === suit(code)); break } seen.add(suit(code)) } if (!hidden) throw Error('Deux cartes de même couleur sont nécessaires.'); let delta = (value(hidden) - value(first) + 13) % 13; if (delta > 6) { delta = 13 - delta;[hidden, first] = [first, hidden] } const others = cards.filter(x => x !== hidden && x !== first).sort(compare); const shown = [first, ...PERMS[delta - 1].map(i => others[i])]; return { hidden, shown, delta, others } }
+        function decode(shown) { const [first, ...rest] = shown; const sorted = [...rest].sort(compare); const sequence = rest.map(x => sorted.indexOf(x)); const idx = PERMS.findIndex(p => p.every((v, i) => v === sequence[i])); if (idx < 0) throw Error('Ordre impossible.'); const delta = idx + 1, newval = (value(first) - 1 + delta) % 13; return VALUES[newval] + suit(first) }
+        function start() { current = encode(selected); if (decode(current.shown) !== current.hidden) throw Error('Échec de vérification.'); revealed = false; $('selection-stage').classList.add('hide'); $('reveal-stage').classList.remove('hide'); $('answer-zone').classList.add('hide'); $('reveal').classList.remove('hide'); const area = $('visible-cards'); area.replaceChildren(); current.shown.forEach(c => area.append(cardEl(c))); $('visible-details').textContent = current.shown.map(describe).join(' — '); setPresent($('presentation').checked); updateAnalysis(); $('reveal-stage').scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+        function setPresent(x) { $('presentation').checked = x; $('presentation2').checked = x; $('visible-details').classList.toggle('hide', x); $('magic-detail').classList.toggle('hide', x) }
+        $('presentation').addEventListener('change', e => setPresent(e.target.checked)); $('presentation2').addEventListener('change', e => setPresent(e.target.checked)); $('prepare').addEventListener('click', start); $('clear').addEventListener('click', () => { selected = []; renderDeck() }); $('reveal').addEventListener('click', () => { if (!current) return; revealed = true; $('answer-zone').classList.remove('hide'); $('reveal').classList.add('hide'); $('answer-card').replaceChildren(cardEl(current.hidden)); $('answer-name').textContent = describe(current.hidden); $('magic-detail').textContent = `Écart de ${current.delta} à partir de ${describe(current.shown[0])}.` }); $('restart').addEventListener('click', () => { selected = []; current = null; revealed = false; $('selection-stage').classList.remove('hide'); $('reveal-stage').classList.add('hide'); renderDeck(); updateAnalysis(); $('selection-stage').scrollIntoView({ behavior: 'smooth', block: 'start' }) }); $('explain-current').addEventListener('click', () => { setTab('comprendre'); $('analysis-area').scrollIntoView({ behavior: 'smooth', block: 'center' }) });
+        function updateAnalysis() { const parent = $('analysis-area'); parent.replaceChildren(); if (!current) { parent.innerHTML = '<p class="muted">Préparez d’abord un tour dans l’onglet Jouer pour obtenir une analyse personnalisée.</p>'; return } const { hidden, shown, delta, others } = current; const p = document.createElement('p'); p.innerHTML = `La première carte visible est <strong>${describe(shown[0])}</strong>. Elle indique que la carte cachée est de <strong>${SUIT_NAME[suit(shown[0])].toLowerCase()}</strong>.`; parent.append(p); const example = document.createElement('div'); example.className = 'sample'; shown.forEach(c => example.append(cardEl(c))); parent.append(example); const pattern = shown.slice(1).map(x => ['A', 'B', 'C'][others.indexOf(x)]).join(''); const p2 = document.createElement('p'); p2.innerHTML = `Les trois cartes restantes, triées dans l'ordre croissant, sont <strong>${others.map(describe).join(', ')}</strong> (A, B, C). L'ordre présenté est <strong>${pattern}</strong>, ce qui correspond au déplacement <strong>${delta}</strong>.`; parent.append(p2); const p3 = document.createElement('p'); p3.innerHTML = `À partir de la valeur ${shown[0].slice(0, -1)}, on avance de ${delta} position${delta > 1 ? 's' : ''} (en revenant à l'As après le Roi). On obtient <strong>${describe(hidden)}</strong>.`; parent.append(p3) }
+        function sampleUnique(n) { const a = [...DECK]; for (let i = 0; i < n; i++) { const j = i + Math.floor(Math.random() * (a.length - i));[a[i], a[j]] = [a[j], a[i]] } return a.slice(0, n) }
+        function nextPractice() { practice = encode(sampleUnique(5)); const visual = $('practice-cards'); visual.replaceChildren(); practice.shown.forEach(c => visual.append(cardEl(c))); $('practice-feedback').textContent = ''; $('practice-feedback').className = 'feedback'; $('practice-hint').classList.add('hide'); $('practice-options').replaceChildren(); const same = VALUES.map(v => v + suit(practice.shown[0])); same.forEach(code => { const b = document.createElement('button'); b.textContent = code.slice(0, -1) + ' ' + SYMBOL[suit(code)]; b.setAttribute('aria-label', describe(code)); b.addEventListener('click', () => answerPractice(code)); $('practice-options').append(b) }) }
+        function answerPractice(code) { if (practice.answered) return; practice.answered = true; score.all++; const ok = code === practice.hidden; if (ok) score.ok++; const msg = $('practice-feedback'); msg.textContent = ok ? `Bravo ! ${describe(code)} est bien la carte cachée.` : `Ce n'est pas ${describe(code)}. La carte cachée était ${describe(practice.hidden)}.`; msg.className = 'feedback ' + (ok ? 'ok' : 'bad'); $('practice-score').textContent = `${score.ok} bonne${score.ok > 1 ? 's' : ''} réponse${score.ok > 1 ? 's' : ''} / ${score.all} essai${score.all > 1 ? 's' : ''}`;[...$('practice-options').children].forEach((b, i) => { b.disabled = true; if (VALUES[i] + suit(practice.shown[0]) === practice.hidden) { b.style.background = '#dbf1e2'; b.style.borderColor = '#268c5f' } }) }
+        $('practice-next').addEventListener('click', nextPractice); $('practice-help').addEventListener('click', () => { if (!practice) return; const { shown, others, delta } = practice; const perm = shown.slice(1).map(x => ['A', 'B', 'C'][others.indexOf(x)]).join(''); const node = $('practice-hint'); node.textContent = `Triez les trois dernières cartes : ${others.map(describe).join(', ')}. Leur ordre est ${perm}, soit un déplacement de ${delta}. Ajoutez ${delta} à la valeur de ${describe(shown[0])}, en comptant circulairement jusqu'à 13.`; node.classList.remove('hide') });
+        // Test permanent de la logique du tour sur de nombreuses mains aléatoires.
+        for (let t = 0; t < 100; t++) { const hand = encode(sampleUnique(5)); if (decode(hand.shown) !== hand.hidden) throw Error('Tour incohérent : ' + JSON.stringify(hand)) }
+        renderDeck(); nextPractice(); updateAnalysis();
+    </script>
+</body>
+
+</html>
