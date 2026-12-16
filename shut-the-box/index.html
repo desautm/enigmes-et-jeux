@@ -1,6 +1,288 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>À venir</title><link rel="stylesheet" href="../style.css">
-<link rel="stylesheet" href="../commun/commun.css">
-<script defer src="../commun/commun.js"></script>
-<main class="wrap"><h1>Activité à venir</h1><a class="elj-retour" href="../">← Retour au portail</a></main>
-<div class="elj-credit" role="contentinfo">Énigmes, logique et jeux · 201-C33-ST</div>
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Shut the Box</title>
+    <link rel="stylesheet" href="../commun/commun.css">
+    <script defer src="../commun/commun.js"></script>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #f4f6f4;
+            color: #18352c;
+            font: 16px system-ui, sans-serif
+        }
+
+        main {
+            max-width: 1000px;
+            margin: auto;
+            padding: 20px
+        }
+
+        header {
+            background: #153e35;
+            color: white;
+            padding: 24px
+        }
+
+        header>div {
+            max-width: 960px;
+            margin: auto
+        }
+
+        h1 {
+            margin: 8px 0
+        }
+
+        h2 {
+            margin-top: 0
+        }
+
+        button,
+        select,
+        input {
+            font: inherit
+        }
+
+        button,
+        select {
+            padding: 10px 14px;
+            border: 1px solid #b9c9bf;
+            border-radius: 8px;
+            background: white;
+            color: #153e35
+        }
+
+        button {
+            cursor: pointer
+        }
+
+        button.primary,
+        button.active {
+            background: #153e35;
+            color: white
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: default
+        }
+
+        button:focus-visible {
+            outline: 3px solid #e0a43c
+        }
+
+        section,
+        .panel {
+            background: white;
+            border: 1px solid #dce5df;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 16px 0
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center
+        }
+
+        .settings label {
+            display: grid;
+            gap: 5px
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
+            gap: 8px;
+            background: #174b38;
+            padding: 16px;
+            border: 5px solid #93663c;
+            border-radius: 12px;
+            margin: 18px 0
+        }
+
+        .tile {
+            font-size: 24px;
+            font-weight: bold;
+            background: #f2d19a;
+            color: #52391d;
+            min-height: 76px;
+            border: 2px solid #b68a52;
+            box-shadow: 0 4px #987044
+        }
+
+        .tile.closed {
+            background: #345d49;
+            color: #a4b7a8;
+            box-shadow: none;
+            text-decoration: line-through
+        }
+
+        .tile.selected {
+            background: #ffdf72;
+            outline: 3px solid white;
+            transform: translateY(-4px)
+        }
+
+        .dice {
+            display: flex;
+            gap: 10px;
+            font-size: 60px;
+            line-height: 1.2
+        }
+
+        .score {
+            font-size: 26px;
+            font-weight: bold
+        }
+
+        .muted {
+            color: #53665b
+        }
+
+        .hint {
+            background: #edf5ef;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%
+        }
+
+        td,
+        th {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd
+        }
+
+        #log {
+            max-height: 200px;
+            overflow: auto
+        }
+
+        [hidden] {
+            display: none !important
+        }
+
+        @media(max-width:550px) {
+            main {
+                padding: 10px
+            }
+
+            section {
+                padding: 12px
+            }
+
+            .board {
+                grid-template-columns: repeat(6, 1fr);
+                padding: 8px;
+                gap: 5px
+            }
+
+            .tile {
+                min-height: 54px;
+                padding: 4px;
+                font-size: 19px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div><a class="elj-retour" href="../">← Retour au portail</a>
+            <h1>Shut the Box</h1>
+            <p>Fermez les clapets et minimisez votre score !</p>
+        </div>
+    </header>
+    <main>
+        <nav class="row" aria-label="Onglets"><button class="active" data-tab="play">Jouer</button><button
+                data-tab="explore">Explorer</button><button data-tab="learn">Comprendre la stratégie</button></nav>
+        <section id="play">
+            <div class="row settings"><label>Plateau<select id="size">
+                        <option>9</option>
+                        <option>12</option>
+                    </select></label><label>Mode<select id="mode">
+                        <option value="solo">Solitaire</option>
+                        <option value="two">Deux joueurs</option>
+                        <option value="cpu">Contre l’ordinateur</option>
+                    </select></label><label>Règle des dés<select id="rule">
+                        <option value="classic">Un dé permis si somme ≤ 6</option>
+                        <option value="two">Toujours deux dés</option>
+                    </select></label><label>Objectif des conseils<select id="objective">
+                        <option value="score">Minimiser le score moyen</option>
+                        <option value="shut">Maximiser la fermeture complète</option>
+                    </select></label><button id="new" class="primary">Nouvelle partie</button></div>
+            <p class="muted">Les paramètres prennent effet à la nouvelle partie, sauf l’objectif des conseils.</p>
+            <div id="scores" class="row"></div>
+            <h2 id="turn"></h2>
+            <div id="board" class="board"></div>
+            <div class="row">
+                <div id="dice" class="dice" aria-label="Dés">—</div>
+                <div>
+                    <div>Total des dés : <strong id="total">—</strong></div>
+                    <div>Somme sélectionnée : <strong id="selected">0</strong></div>
+                </div>
+            </div>
+            <p id="message" role="status"></p>
+            <div class="row"><button id="roll2" class="primary">Lancer deux dés</button><button id="roll1">Lancer un
+                    dé</button><button id="close" class="primary">Fermer les clapets</button><button id="clear">Effacer
+                    la sélection</button></div>
+            <p><label><input type="checkbox" id="show"> Afficher les combinaisons et la stratégie optimale</label></p>
+            <div id="hint" class="hint" hidden></div>
+            <h3>Historique</h3>
+            <ol id="log"></ol>
+        </section>
+        <section id="explore" hidden>
+            <h2>Explorer une position</h2>
+            <p>Cliquez sur les clapets pour définir ceux qui restent ouverts.</p>
+            <div class="row"><label>Plateau <select id="esize">
+                        <option>9</option>
+                        <option>12</option>
+                    </select></label><label>Total obtenu <input id="etotal" type="number" min="1" max="12"
+                        value="7"></label></div>
+            <div id="eboard" class="board"></div>
+            <div id="eresult"></div>
+        </section>
+        <section id="learn" hidden>
+            <h2>Règles et stratégie</h2>
+            <p>Après chaque lancer, fermez un ensemble de clapets ouverts dont la somme est égale au total des dés. Si
+                aucun ensemble ne convient, votre tour se termine et votre score est la somme des clapets encore
+                ouverts. Fermer tous les clapets donne un score de zéro. En duel, chaque joueur joue un tour complet sur
+                un plateau neuf ; le plus petit score gagne.</p>
+            <p>Dans la variante classique de cette application, on peut choisir un ou deux dés lorsque la somme des
+                clapets ouverts est au plus 6. Sinon, deux dés sont obligatoires.</p>
+            <h3>Programmation dynamique</h3>
+            <p>Pour chaque ensemble S de clapets ouverts, V(S) représente le score final moyen minimal avant le lancer.
+                Pour chaque total r, on examine tous les sous-ensembles A de S dont la somme vaut r. On choisit celui
+                qui minimise V(S sans A). Si aucun choix n’existe, le score est la somme de S. On pondère ces résultats
+                par les probabilités des dés, puis on choisit le nombre de dés autorisé qui minimise cette moyenne.
+                V(ensemble vide) = 0.</p>
+            <p>Pour maximiser la probabilité de fermer la boîte, le calcul est analogue : la valeur terminale est 1 si
+                la boîte est fermée et 0 si le joueur est bloqué. On maximise plutôt que minimiser.</p>
+            <p>Ces deux objectifs peuvent donner des décisions différentes. En duel, minimiser son score moyen ne
+                maximise pas nécessairement la probabilité de battre le score adverse.</p>
+            <h3>Distribution de deux dés</h3>
+            <div id="distribution"></div>
+        </section>
+    </main>
+    <div class="elj-credit" role="contentinfo">Énigmes, logique et jeux · 201-C33-ST</div>
+    <script>
+        'use strict'; const $ = id => document.getElementById(id), full = n => (1 << n) - 1; const sums = Array.from({ length: 4096 }, (_, m) => { let s = 0; for (let i = 0; i < 12; i++)if (m & (1 << i)) s += i + 1; return s }); const combos = Array.from({ length: 13 }, () => []); for (let m = 1; m < 4096; m++)if (sums[m] <= 12) combos[sums[m]].push(m); const legal = (m, r) => (combos[r] || []).filter(a => (a & m) === a); const names = m => Array.from({ length: 12 }, (_, i) => i + 1).filter(i => m & (1 << (i - 1))).join(' + ') || '—'; const distributions = { 1: Array.from({ length: 6 }, (_, i) => [i + 1, 1 / 6]), 2: Array.from({ length: 11 }, (_, i) => [i + 2, (6 - Math.abs(i - 5)) / 36]) }; const cache = new Map(); function engine(rule, obj) { const key = rule + obj; if (cache.has(key)) return cache.get(key); const v = new Float64Array(4096), d = new Uint8Array(4096); const maximize = obj === 'shut'; v[0] = maximize ? 1 : 0; const better = (a, b) => maximize ? a > b : a < b; function options(m, r) { return legal(m, r).map(a => ({ a, value: v[m ^ a] })).sort((a, b) => maximize ? b.value - a.value : a.value - b.value) } function after(m, r) { const o = options(m, r); return o.length ? o[0].value : maximize ? 0 : sums[m] } for (let m = 1; m < 4096; m++) { let best = distributions[2].reduce((s, [r, p]) => s + p * after(m, r), 0); d[m] = 2; if (rule === 'classic' && sums[m] <= 6) { const one = distributions[1].reduce((s, [r, p]) => s + p * after(m, r), 0); if (better(one, best)) { best = one; d[m] = 1 } } v[m] = best } const e = { v, d, options }; cache.set(key, e); return e } let g, timer, em = 511; const obj = () => $('objective').value; const fmt = x => obj() === 'shut' ? (100 * x).toFixed(2) + ' %' : x.toFixed(2) + ' pts'; const ai = () => g.mode === 'cpu' && g.player === 1; function note(s) { const li = document.createElement('li'); li.textContent = s; $('log').prepend(li) } function start() { clearTimeout(timer); g = { n: +$('size').value, mode: $('mode').value, rule: $('rule').value, m: full(+$('size').value), player: 0, results: [], phase: 'roll', dice: [], r: 0, sel: 0, msg: 'Choisissez le nombre de dés.' }; $('log').replaceChildren(); render() } function finish() { g.results.push(sums[g.m]); note(label() + ' termine avec ' + sums[g.m] + ' points.'); if (g.mode !== 'solo' && g.player === 0) { g.player = 1; g.m = full(g.n); g.phase = 'roll'; g.r = 0; g.dice = []; g.sel = 0; g.msg = 'Nouveau tour : plateau réinitialisé.' } else { g.phase = 'end'; g.msg = g.results.length === 1 ? 'Score final : ' + g.results[0] : g.results[0] === g.results[1] ? 'Égalité !' : (g.results[0] < g.results[1] ? 'Joueur 1' : g.mode === 'cpu' ? 'Ordinateur' : 'Joueur 2') + ' gagne !' } render() } function label() { return g.player === 0 ? 'Joueur 1' : g.mode === 'cpu' ? 'Ordinateur' : 'Joueur 2' } function roll(n) { if (g.phase !== 'roll' || (n === 1 && (g.rule !== 'classic' || sums[g.m] > 6))) return; g.dice = Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 6)); g.r = g.dice.reduce((a, b) => a + b, 0); g.sel = 0; note(label() + ' lance ' + g.dice.join(' + ') + ' = ' + g.r); if (!legal(g.m, g.r).length) { g.phase = 'blocked'; g.msg = 'Aucune combinaison possible. Tour terminé.'; render(); timer = setTimeout(finish, 1100); return } g.phase = 'choose'; g.msg = 'Sélectionnez les clapets dont la somme vaut ' + g.r + '.'; render() } function close(a) { if (g.phase !== 'choose' || !legal(g.m, g.r).includes(a)) return; note(label() + ' ferme ' + names(a)); g.m ^= a; g.sel = 0; g.r = 0; g.dice = []; if (!g.m) { g.phase = 'blocked'; g.msg = 'Boîte fermée !'; render(); timer = setTimeout(finish, 900) } else { g.phase = 'roll'; g.msg = 'Lancez les dés.'; render() } } function board(el, n, m, sel, fn, disabled) { el.replaceChildren(); for (let i = 0; i < n; i++) { let b = document.createElement('button'), bit = 1 << i; b.textContent = i + 1; b.className = 'tile' + (!(m & bit) ? ' closed' : '') + (sel & bit ? ' selected' : ''); b.setAttribute('aria-pressed', String(!!(sel & bit))); b.disabled = disabled; b.onclick = () => fn(bit); el.append(b) } } function render() { clearTimeout(timer); const e = engine(g.rule, obj()), human = !ai(); $('turn').textContent = g.phase === 'end' ? 'Partie terminée' : label(); $('scores').textContent = g.results.map((s, i) => (i === 0 ? 'Joueur 1' : g.mode === 'cpu' ? 'Ordinateur' : 'Joueur 2') + ' : ' + s + ' pts').join(' | '); board($('board'), g.n, g.m, g.sel, b => { if (g.m & b) { g.sel ^= b; render() } }, g.phase !== 'choose' || !human); $('dice').textContent = g.dice.map(x => '⚀⚁⚂⚃⚄⚅'[x - 1]).join(' ') || '—'; $('total').textContent = g.r || '—'; $('selected').textContent = sums[g.sel]; $('message').textContent = g.msg; $('roll2').disabled = !human || g.phase !== 'roll'; $('roll1').disabled = !human || g.phase !== 'roll' || g.rule !== 'classic' || sums[g.m] > 6; $('close').disabled = !human || g.phase !== 'choose' || sums[g.sel] !== g.r; $('clear').disabled = !human || g.phase !== 'choose'; $('hint').hidden = !$('show').checked; let text = ''; if (g.phase === 'roll') text = 'Nombre de dés optimal : ' + e.d[g.m] + '. Valeur de la position : ' + fmt(e.v[g.m]); if (g.phase === 'choose') { let o = e.options(g.m, g.r); text = 'Meilleur choix : ' + names(o[0].a) + ' (' + fmt(o[0].value) + '). Combinaisons : ' + o.map(x => names(x.a) + ' (' + fmt(x.value) + ')').join(' ; ') } $('hint').textContent = text || 'Aucune décision à prendre.'; if (ai() && g.phase === 'roll') timer = setTimeout(() => roll(e.d[g.m]), 700); if (ai() && g.phase === 'choose') timer = setTimeout(() => close(e.options(g.m, g.r)[0].a), 900) } function explore() { const n = +$('esize').value, r = +$('etotal').value, e = engine($('rule').value, obj()); board($('eboard'), n, em, 0, b => { em ^= b; explore() }, false); const o = e.options(em, r); $('eresult').replaceChildren(); const p = document.createElement('p'); p.textContent = 'Valeur avant lancer : ' + fmt(e.v[em]) + (em ? ' · Dés recommandés : ' + e.d[em] : ' · Boîte fermée'); $('eresult').append(p); if (!o.length) { $('eresult').append('Aucune combinaison pour ce total.'); return } const table = document.createElement('table'); table.innerHTML = '<thead><tr><th>Clapets à fermer</th><th>Valeur après le coup</th></tr></thead>'; for (const [i, x] of o.entries()) { const tr = table.insertRow(); tr.insertCell().textContent = names(x.a) + (i === 0 ? ' ★' : ''); tr.insertCell().textContent = fmt(x.value) } $('eresult').append(table) } $('new').onclick = start; $('roll1').onclick = () => roll(1); $('roll2').onclick = () => roll(2); $('close').onclick = () => close(g.sel); $('clear').onclick = () => { g.sel = 0; render() }; $('show').onchange = () => { if (g.phase !== 'blocked') render(); else $('hint').hidden = !$('show').checked }; $('objective').onchange = () => { if (g.phase !== 'blocked') render(); explore() }; $('rule').onchange = explore; $('esize').onchange = () => { em = full(+$('esize').value); explore() }; $('etotal').oninput = explore; document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('active', x === b)); for (const id of ['play', 'explore', 'learn']) $(id).hidden = id !== b.dataset.tab; if (b.dataset.tab === 'explore') explore() }); $('distribution').textContent = distributions[2].map(([r, p]) => r + ' : ' + Math.round(p * 36) + '/36').join(' · '); start();
+    </script>
+</body>
+
 </html>

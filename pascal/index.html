@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Le triangle de Pascal</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #f4f6f4;
+            color: #20352e;
+            font: 16px system-ui, sans-serif
+        }
+
+        header,
+        main {
+            max-width: 1150px;
+            margin: auto;
+            padding: 20px
+        }
+
+        h1 {
+            margin: 10px 0
+        }
+
+        h2 {
+            margin-top: 0
+        }
+
+        nav,
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin: 12px 0
+        }
+
+        button,
+        select,
+        input {
+            font: inherit;
+            padding: 9px 12px;
+            border: 1px solid #aabdb2;
+            border-radius: 8px;
+            background: white;
+            color: #153e35
+        }
+
+        button {
+            cursor: pointer
+        }
+
+        button.active,
+        button.primary {
+            background: #153e35;
+            color: white
+        }
+
+        button:focus-visible,
+        input:focus-visible {
+            outline: 3px solid #d4a44b
+        }
+
+        section {
+            background: white;
+            border: 1px solid #dce5df;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 15px
+        }
+
+        section[hidden] {
+            display: none
+        }
+
+        .scroll {
+            overflow: auto;
+            padding: 12px 0
+        }
+
+        .triangle {
+            width: max-content;
+            min-width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px
+        }
+
+        .r {
+            display: flex;
+            gap: 4px;
+            align-items: center
+        }
+
+        .cell {
+            display: grid;
+            place-items: center;
+            width: var(--w, 58px);
+            height: 40px;
+            border: 1px solid #dce5df;
+            border-radius: 6px;
+            background: #edf4ef;
+            font-variant-numeric: tabular-nums;
+            font-size: 14px;
+            flex: none;
+            padding: 0
+        }
+
+        .cell.mark {
+            background: #f7d68a;
+            border-color: #c58c29
+        }
+
+        .cell.chosen {
+            outline: 3px solid #153e35
+        }
+
+        .cell input {
+            width: 100%;
+            height: 100%;
+            padding: 2px;
+            text-align: center;
+            border: 0;
+            background: #fff8df
+        }
+
+        .cell input.good {
+            background: #c9edce
+        }
+
+        .cell input.bad {
+            background: #fbd1d1
+        }
+
+        .note {
+            background: #edf4ef;
+            padding: 12px;
+            border-radius: 8px;
+            line-height: 1.6
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px
+        }
+
+        .swatch {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 1px solid #aaa;
+            vertical-align: middle;
+            margin-right: 4px
+        }
+
+        label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        output {
+            font-weight: bold
+        }
+
+        p,
+        li {
+            line-height: 1.6
+        }
+
+        .small .cell {
+            height: 20px;
+            border-radius: 2px;
+            font-size: 10px
+        }
+
+        .small .r {
+            gap: 2px
+        }
+
+        .small {
+            gap: 2px
+        }
+
+        @media(max-width:600px) {
+
+            header,
+            main {
+                padding: 12px
+            }
+
+            section {
+                padding: 12px
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="../commun/commun.css">
+    <script defer src="../commun/commun.js"></script>
+</head>
+
+<body>
+    <header><a class="elj-retour" href="../">← Retour au portail</a>
+        <h1>À la découverte du triangle de Pascal</h1>
+        <p>Construire, observer, colorier et comprendre.</p>
+    </header>
+    <main>
+        <nav aria-label="Onglets"><button class="active" data-tab="build">Construire</button><button
+                data-tab="explore">Explorer</button><button data-tab="color">Colorier</button><button
+                data-tab="learn">Comprendre</button></nav>
+        <section id="build">
+            <h2>Compléter le triangle</h2>
+            <p>Chaque nombre intérieur est la somme des deux nombres situés juste au-dessus.</p>
+            <div class="controls"><label>Difficulté <select id="level">
+                        <option value="0">Facile</option>
+                        <option value="1">Intermédiaire</option>
+                        <option value="2">Difficile</option>
+                    </select></label><button id="new" class="primary">Nouvel exercice</button><button
+                    id="check">Vérifier</button><button id="answer">Afficher la solution</button></div>
+            <div class="scroll">
+                <div id="exercise" class="triangle"></div>
+            </div>
+            <p id="feedback" class="note" aria-live="polite">Complète les cases jaunes.</p>
+        </section>
+        <section id="explore" hidden>
+            <h2>Explorer les propriétés</h2>
+            <div class="controls"><label>Nombre de lignes <input id="rows" type="range" min="2" max="21"
+                        value="10"><output id="rowsOut">10</output></label><label>Propriété <select id="property">
+                        <option value="none">Aucune</option>
+                        <option value="parents">Règle d’addition</option>
+                        <option value="sym">Symétrie</option>
+                        <option value="row">Somme d’une ligne</option>
+                        <option value="diag">Diagonales</option>
+                        <option value="fib">Fibonacci</option>
+                        <option value="stick">Crosse de hockey</option>
+                    </select></label><label>Indice <input id="idx" type="number" min="0" max="9" value="4"
+                        style="width:75px"></label></div>
+            <p>Clique sur une case pour afficher ses coordonnées et son coefficient binomial.</p>
+            <div class="scroll">
+                <div id="exploration" class="triangle"></div>
+            </div>
+            <p id="detail" class="note" aria-live="polite"></p>
+            <p id="propnote" class="note"></p>
+        </section>
+        <section id="color" hidden>
+            <h2>Colorier les restes</h2>
+            <div class="controls"><label>Modulo <select id="mod"></select></label><label>Lignes <input id="cr"
+                        type="range" min="8" max="64" value="32"><output id="crOut">32</output></label><label><input
+                        id="numbers" type="checkbox"> Afficher les restes</label></div>
+            <div id="legend" class="legend"></div>
+            <div class="scroll">
+                <div id="colors" class="triangle small"></div>
+            </div>
+            <p id="colorNote" class="note"></p>
+        </section>
+        <section id="learn" hidden>
+            <h2>Comprendre les propriétés</h2>
+            <h3>La règle de construction</h3>
+            <p>Les bords valent 1. À l’intérieur, C(n,k) = C(n−1,k−1) + C(n−1,k). La première ligne est numérotée 0.</p>
+            <h3>Combinatoire</h3>
+            <p>C(n,k) compte les façons de choisir k objets parmi n, sans tenir compte de l’ordre. Par exemple, C(5,2) =
+                10.</p>
+            <h3>Sommes et symétrie</h3>
+            <p>La somme de la ligne n vaut 2ⁿ. C(n,k) = C(n,n−k). Les diagonales contiennent les entiers naturels, les
+                nombres triangulaires et d’autres nombres figurés.</p>
+            <h3>Fibonacci</h3>
+            <p>Les sommes des diagonales peu inclinées, formées par les cases n+k = m, donnent 1, 1, 2, 3, 5, 8, …</p>
+            <h3>Probabilités</h3>
+            <p>Lors de n lancers indépendants d’une pièce équilibrée, la probabilité d’obtenir exactement k piles est
+                C(n,k)/2ⁿ.</p>
+            <div class="controls"><label>Lancers <input id="coins" type="number" min="1" max="20" value="5"
+                        style="width:80px"></label></div>
+            <div id="prob"></div>
+            <h3>Coloration et fractales</h3>
+            <p>En coloriant les coefficients impairs, on voit apparaître le triangle de Sierpiński. Essaie aussi les
+                modulos 3, 5 et 7.</p>
+        </section>
+    </main>
+    <div class="elj-credit" role="contentinfo">Énigmes, logique et jeux · 201-C33-ST</div>
+    <script>
+        'use strict'; const $ = id => document.getElementById(id); const triangle = N => { const a = []; for (let n = 0; n < N; n++)a.push(Array.from({ length: n + 1 }, (_, k) => k === 0 || k === n ? 1n : a[n - 1][k - 1] + a[n - 1][k])); return a }; const T = triangle(64); let selected = [4, 2], missing = []; const clamp = (x, a, b) => Math.max(a, Math.min(b, Number.isFinite(+x) ? Math.trunc(+x) : a)); function draw(el, N, make, w) { el.replaceChildren(); el.style.setProperty('--w', w + 'px'); for (let n = 0; n < N; n++) { const row = document.createElement('div'); row.className = 'r'; for (let k = 0; k <= n; k++) { const c = document.createElement('div'); c.className = 'cell'; make(c, n, k, T[n][k]); row.append(c) } el.append(row) } }
+        document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-tab]').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', String(x === b)) }); document.querySelectorAll('main section').forEach(s => s.hidden = s.id !== b.dataset.tab) });
+        function exercise() { const l = +$('level').value, N = [6, 8, 11][l]; missing = []; draw($('exercise'), N, (c, n, k, v) => { if (n > 0 && k > 0 && k < n && Math.random() < [.35, .55, .75][l] || n === 2 && k === 1) { const i = document.createElement('input'); i.type = 'text'; i.inputMode = 'numeric'; i.setAttribute('aria-label', `Ligne ${n}, colonne ${k}`); c.append(i); missing.push({ i, v }); i.oninput = () => i.className = '' } else c.textContent = v }, 58); $('feedback').textContent = `Complète les ${missing.length} cases jaunes.` } $('new').onclick = exercise; $('level').onchange = exercise; $('check').onclick = () => { let good = 0; missing.forEach(({ i, v }) => { const ok = /^\d+$/.test(i.value.trim()) && BigInt(i.value.trim()) === v; i.className = ok ? 'good' : 'bad'; good += ok }); $('feedback').textContent = good === missing.length ? 'Bravo ! Toutes les réponses sont correctes.' : `${good} sur ${missing.length} réponses correctes.` }; $('answer').onclick = () => { missing.forEach(({ i, v }) => { i.value = v; i.className = 'good' }); $('feedback').textContent = 'Solution affichée.' };
+        function explore() { const N = +$('rows').value, p = $('property').value; $('rowsOut').value = N; $('idx').max = p === 'fib' ? 2 * (N - 1) : N - 1; const m = clamp($('idx').value, 0, +$('idx').max); $('idx').value = m; selected[0] = Math.min(selected[0], N - 1); selected[1] = Math.min(selected[1], selected[0]); const [a, b] = selected; let marked = []; draw($('exploration'), N, (c, n, k, v) => { const hit = p === 'parents' && (n === a && k === b || n === a - 1 && (k === b || k === b - 1)) || p === 'sym' && n === a && (k === b || k === a - b) || p === 'row' && n === m || p === 'diag' && k === m || p === 'fib' && n + k === m || p === 'stick' && (k === m && n >= m && n < N - 1 || n === N - 1 && k === m + 1); if (hit) { c.classList.add('mark'); marked.push(v) } const btn = document.createElement('button'); btn.textContent = v; btn.style.cssText = 'width:100%;height:100%;padding:0;border:0;background:transparent;font-size:inherit'; btn.setAttribute('aria-label', `Ligne ${n}, colonne ${k}, valeur ${v}`); btn.onclick = () => { selected = [n, k]; explore() }; c.append(btn); if (n === a && k === b) c.classList.add('chosen') }, N > 15 ? 78 : 58); $('detail').textContent = `Ligne ${a}, colonne ${b} : C(${a},${b}) = ${T[a][b]}.`; let msg = { none: 'Choisis une propriété à observer.', parents: 'Les deux parents d’une case intérieure donnent sa valeur par addition.', sym: `C(${a},${b}) = C(${a},${a - b}).`, row: `Somme de la ligne ${m} : ${2n ** BigInt(m)} = 2^${m}.`, diag: `Diagonale k = ${m}.`, fib: m < N ? `Somme de la diagonale : ${marked.reduce((x, y) => x + y, 0n)}.` : 'Diagonale tronquée : augmente le nombre de lignes.', stick: m < N - 1 ? `Somme de C(n,${m}) pour n de ${m} à ${N - 2} = C(${N - 1},${m + 1}) = ${T[N - 1][m + 1]}.` : 'Choisis un indice plus petit.' }; $('propnote').textContent = msg[p] }
+        ['rows', 'property', 'idx'].forEach(id => $(id).oninput = explore); const palette = ['#f0f2ef', '#24664d', '#e7b84e', '#508ac2', '#b66eaa', '#d87552', '#70b8ad', '#7865ad', '#9eae53', '#a65c65', '#77a4db', '#8c7457']; for (let m = 2; m <= 12; m++)$('mod').add(new Option(m, m)); function color() { const m = +$('mod').value, N = +$('cr').value; $('crOut').value = N; $('legend').replaceChildren(); for (let i = 0; i < m; i++) { const s = document.createElement('span'); const sw = document.createElement('i'); sw.className = 'swatch'; sw.style.background = palette[i]; s.append(sw, `Reste ${i}`); $('legend').append(s) } draw($('colors'), N, (c, n, k, v) => { const r = Number(v % BigInt(m)); c.style.background = palette[r]; c.title = `C(${n},${k}) = ${v} ; reste ${r}`; c.textContent = $('numbers').checked ? r : ''; c.style.color = [1, 4, 7, 9, 11].includes(r) ? 'white' : '#20352e' }, Math.max(12, Math.min(25, Math.floor(900 / N)))); $('colorNote').textContent = m === 2 ? 'Les nombres impairs forment un motif de Sierpiński. Essaie 16, 32 ou 64 lignes.' : `Chaque couleur correspond au reste de la division par ${m}. Observe les motifs répétitifs.` } ['mod', 'cr', 'numbers'].forEach(id => $(id).oninput = color); function prob() { const n = clamp($('coins').value, 1, 20); $('coins').value = n; $('prob').replaceChildren(); for (let k = 0; k <= n; k++) { const p = Number(T[n][k]) / 2 ** n; const row = document.createElement('div'); row.style.cssText = 'display:grid;grid-template-columns:65px 1fr 85px;gap:8px;align-items:center;margin:5px 0'; const bar = document.createElement('div'); bar.style.cssText = `background:#438a68;height:15px;border-radius:4px;width:${p * 100}%`; const a = document.createElement('span'); a.textContent = `${k} pile${k === 1 ? '' : 's'}`; const b = document.createElement('span'); b.textContent = (p * 100).toLocaleString('fr-CA', { maximumFractionDigits: 4 }) + ' %'; row.append(a, bar, b); $('prob').append(row) } } $('coins').oninput = prob; exercise(); explore(); color(); prob();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Break the Code</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #f3f6f3;
+            color: #20352d;
+            font: 16px system-ui, sans-serif
+        }
+
+        main {
+            max-width: 1050px;
+            margin: auto;
+            padding: 20px
+        }
+
+        h1 {
+            margin-bottom: 4px
+        }
+
+        section {
+            background: white;
+            border: 1px solid #d5dfd8;
+            border-radius: 14px;
+            padding: 18px;
+            margin: 14px 0
+        }
+
+        button,
+        select {
+            font: inherit;
+            padding: 9px 12px;
+            border: 1px solid #aabbb1;
+            border-radius: 8px;
+            background: white;
+            color: inherit
+        }
+
+        button {
+            cursor: pointer
+        }
+
+        button.primary,
+        button.active {
+            background: #153e35;
+            color: white
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: default
+        }
+
+        button:focus-visible {
+            outline: 3px solid #d5ad6a
+        }
+
+        nav,
+        .row,
+        .tiles {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center
+        }
+
+        nav {
+            margin: 20px 0
+        }
+
+        .tile {
+            width: 48px;
+            height: 64px;
+            font-size: 25px;
+            font-weight: bold;
+            border: 2px solid #aabbb1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px
+        }
+
+        .b {
+            background: #fffaf0;
+            color: #222
+        }
+
+        .n {
+            background: #222;
+            color: white
+        }
+
+        .v {
+            background: #258451;
+            color: white
+        }
+
+        .hidden {
+            background: #28594b;
+            color: white
+        }
+
+        .secret {
+            background: #153e35;
+            padding: 18px;
+            border-radius: 12px;
+            color: white
+        }
+
+        .slot {
+            text-align: center
+        }
+
+        .slot small {
+            display: block
+        }
+
+        .muted {
+            color: #60746a
+        }
+
+        .tablewrap {
+            overflow: auto
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 14px
+        }
+
+        td,
+        th {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd
+        }
+
+        tr.best {
+            background: #e1f1e5
+        }
+
+        label {
+            display: inline-flex;
+            gap: 6px;
+            align-items: center
+        }
+
+        select {
+            max-width: 100%
+        }
+
+        .note {
+            padding: 10px;
+            background: #eef5ef;
+            border-radius: 8px
+        }
+
+        .bar {
+            height: 9px;
+            background: #dce6df;
+            border-radius: 8px;
+            overflow: hidden
+        }
+
+        .bar span {
+            display: block;
+            background: #438a68;
+            height: 100%
+        }
+
+        [hidden] {
+            display: none !important
+        }
+
+        .marks button {
+            padding: 5px;
+            min-width: 34px
+        }
+
+        .marks .off {
+            text-decoration: line-through;
+            opacity: .4
+        }
+
+        @media(max-width:550px) {
+            main {
+                padding: 10px
+            }
+
+            section {
+                padding: 12px
+            }
+
+            .tile {
+                width: 39px;
+                height: 52px;
+                font-size: 21px
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="../commun/commun.css">
+    <script defer src="../commun/commun.js"></script>
+</head>
+
+<body>
+    <main><a class="elj-retour" href="../">← Retour au portail</a>
+        <h1>Break the Code</h1>
+        <p>Décodez le code secret en posant le moins de questions possible.</p>
+        <nav id="tabs"><button class="active" data-tab="play">Jouer</button><button
+                data-tab="notes">Déduire</button><button data-tab="explore">Explorer</button><button
+                data-tab="learn">Comprendre</button></nav>
+        <div id="play">
+            <section>
+                <div class="row"><label>Nombre de tuiles <select id="length">
+                            <option>3</option>
+                            <option>4</option>
+                            <option selected>5</option>
+                        </select></label><button id="new">Nouvelle partie</button><label><input type="checkbox"
+                            id="counts"> Nombre de possibilités</label><label><input type="checkbox" id="hint">
+                        Suggestion</label></div>
+                <p class="muted">Les tuiles sont triées par nombre, puis blanc avant noir. Les deux 5 verts sont
+                    identiques.</p>
+                <div class="secret">
+                    <div id="secret" class="tiles"></div>
+                </div>
+                <p id="stats"></p>
+                <div id="progress" class="bar" hidden><span></span></div>
+                <p id="suggest" class="note" hidden></p>
+            </section>
+            <section>
+                <h2>Poser une question</h2>
+                <div class="row"><select id="question"></select><button class="primary" id="ask">Poser</button></div>
+                <div id="history"></div>
+            </section>
+            <section>
+                <h2>Proposer un code</h2>
+                <div id="guess" class="tiles"></div>
+                <p>Choisis les tuiles ci-dessous. Clique sur une tuile sélectionnée pour la retirer.</p>
+                <div id="pool" class="tiles"></div>
+                <p class="row"><button class="primary" id="check">Vérifier</button><button
+                        id="clear">Effacer</button><button id="reveal">Révéler le code</button></p>
+                <p id="message" role="status"></p>
+            </section>
+        </div>
+        <div id="notes" hidden>
+            <section>
+                <h2>Carnet de déduction</h2>
+                <p>Barre les tuiles que tu juges impossibles à chaque position. Ces notes sont indépendantes du calcul
+                    automatique.</p>
+                <div id="marks"></div><button id="resetmarks">Effacer les notes</button>
+                <h3>Indices obtenus</h3>
+                <div id="notehistory"></div>
+            </section>
+        </div>
+        <div id="explore" hidden>
+            <section>
+                <h2>Laboratoire de déduction</h2>
+                <p>Attention : cet onglet révèle les possibilités compatibles avec tes indices.</p><label>Critère
+                    <select id="criterion">
+                        <option value="e">Espérance minimale</option>
+                        <option value="w">Minimax</option>
+                        <option value="h">Entropie maximale</option>
+                    </select></label>
+                <p id="remaining"></p>
+                <div class="tablewrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Question</th>
+                                <th>Reste moyen</th>
+                                <th>Pire cas</th>
+                                <th>Bits</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ranking"></tbody>
+                    </table>
+                </div>
+                <h3>Codes compatibles (100 premiers)</h3>
+                <div id="examples"></div>
+            </section>
+        </div>
+        <div id="learn" hidden>
+            <section>
+                <h2>Comprendre la stratégie</h2>
+                <p>Une question partage les codes compatibles en groupes selon les réponses possibles. Si N codes
+                    équiprobables restent et que les groupes ont des tailles n₁, n₂, …, le nombre moyen de codes
+                    restants vaut Σ nᵢ²/N.</p>
+                <p>Le minimax minimise la taille du plus grand groupe. L’entropie −Σ pᵢ log₂(pᵢ), avec pᵢ = nᵢ/N, mesure
+                    le gain moyen d’information. Ces critères optimisent une question à la fois, pas nécessairement
+                    toute la partie.</p>
+                <p>Les deux 5 verts étant indiscernables, les codes contenant exactement un 5 ont deux fois plus de
+                    chances d’être tirés physiquement que ceux contenant zéro ou deux 5. Dans cette adaptation, chaque
+                    code visible est plutôt choisi uniformément, pour simplifier les calculs.</p>
+                <p>Les questions de position permettent toujours de distinguer les codes. Il s’agit d’une adaptation
+                    pédagogique, non des règles officielles.</p>
+            </section>
+        </div>
+    </main>
+    <div class="elj-credit" role="contentinfo">Énigmes, logique et jeux · 201-C33-ST</div>
+    <script>
+        'use strict'; const $ = id => document.getElementById(id), letters = 'ABCDE'; const tiles = []; for (let n = 0; n < 10; n++) { if (n === 5) tiles.push({ n, c: 'v', max: 2 }); else for (const c of ['b', 'n']) tiles.push({ n, c, max: 1 }) } const label = t => `${t.n} ${({ b: 'blanc', n: 'noir', v: 'vert' })[t.c]}`; const sum = a => a.reduce((s, t) => s + t.n, 0); const positions = (a, f) => a.map((t, i) => f(t, i) ? letters[i] : '').filter(Boolean).join(', ') || 'Aucune'; let N, all, secret, remaining, history, guess, marks, done, attempts, msg; let questions = [];
+        function enumerate(n) { const out = []; function rec(start, p) { if (p.length === n) { out.push(p); return } for (let i = start; i < tiles.length; i++) { if (p.filter(x => x === i).length < tiles[i].max) rec(i, [...p, i]) } } rec(0, []); return out }
+        function makeQuestions(n) { const q = [['Somme des nombres', sum], ['Nombre de nombres pairs', a => a.filter(t => t.n % 2 === 0).length], ['Nombre de tuiles noires', a => a.filter(t => t.c === 'n').length], ['Nombre de tuiles blanches', a => a.filter(t => t.c === 'b').length], ['Somme des tuiles noires', a => sum(a.filter(t => t.c === 'n'))], ['Somme des tuiles blanches', a => sum(a.filter(t => t.c === 'b'))], ['Positions des 5', a => positions(a, t => t.n === 5)], ['Différence entre les extrêmes', a => a.at(-1).n - a[0].n], ['Nombres identiques adjacents', a => positions(a, (t, i) => i < a.length - 1 && t.n === a[i + 1].n)], ['Nombres consécutifs adjacents', a => positions(a, (t, i) => i < a.length - 1 && a[i + 1].n - t.n === 1)]]; for (let i = 0; i < n; i++) { q.push([`Nombre en position ${letters[i]}`, a => a[i].n], [`Couleur en position ${letters[i]}`, a => ({ b: 'Blanc', n: 'Noir', v: 'Vert' })[a[i].c]]) } return q }
+        function answer(code, i) { return String(questions[i][1](code.map(x => tiles[x]))) } function rank() { return questions.map((q, i) => { if (history.some(h => h.i === i)) return null; const groups = new Map(); for (const c of remaining) { const a = answer(c, i); groups.set(a, (groups.get(a) || 0) + 1) } const sizes = [...groups.values()], n = remaining.length; return { i, e: sizes.reduce((s, x) => s + x * x, 0) / n, w: Math.max(...sizes), h: -sizes.reduce((s, x) => s + x / n * Math.log2(x / n), 0) } }).filter(Boolean).sort((a, b) => { const k = $('criterion').value; return (k === 'h' ? b.h - a.h : a[k] - b[k]) || a.i - b.i }) }
+        function tile(i, click, disabled = false) { const t = tiles[i], b = document.createElement(click ? 'button' : 'span'); b.className = 'tile ' + t.c; b.textContent = t.n; b.title = label(t); b.setAttribute('aria-label', label(t)); if (click) { b.onclick = click; b.disabled = disabled } return b } function text(id, s) { $(id).textContent = s } function newGame() { N = +$('length').value; all = enumerate(N); secret = all[Math.floor(Math.random() * all.length)]; remaining = all; questions = makeQuestions(N); history = []; guess = []; marks = Array.from({ length: N }, () => new Set()); done = false; attempts = 0; msg = ''; render() }
+        function render() { const s = $('secret'); s.replaceChildren(); for (let i = 0; i < N; i++) { const d = document.createElement('div'); d.className = 'slot'; if (done) d.append(tile(secret[i])); else { const t = document.createElement('span'); t.className = 'tile hidden'; t.textContent = '?'; d.append(t) } const l = document.createElement('small'); l.textContent = letters[i]; d.append(l); s.append(d) } text('stats', `${history.length} question(s) · ${attempts} proposition(s)` + ($('counts').checked ? ` · ${remaining.length.toLocaleString('fr-CA')} codes possibles` : '')); $('progress').hidden = !$('counts').checked; $('progress').firstElementChild.style.width = 100 * remaining.length / all.length + '%'; const old = $('question').value; $('question').replaceChildren(); questions.forEach((q, i) => { if (!history.some(h => h.i === i)) $('question').add(new Option(q[0], i)) }); if ([...$('question').options].some(o => o.value === old)) $('question').value = old; $('ask').disabled = done || !$('question').options.length; for (const id of ['history', 'notehistory']) { const d = $(id); d.replaceChildren(); history.forEach(h => { const p = document.createElement('p'); p.textContent = questions[h.i][0] + ' : ' + h.a; d.append(p) }) } const g = $('guess'); g.replaceChildren(); guess.forEach((x, i) => g.append(tile(x, () => { guess.splice(i, 1); render() }, done))); for (let i = guess.length; i < N; i++) { const t = document.createElement('span'); t.className = 'tile'; t.textContent = '—'; g.append(t) } $('pool').replaceChildren(); tiles.forEach((t, i) => { for (let k = 0; k < t.max; k++)$('pool').append(tile(i, () => { guess.push(i); guess.sort((a, b) => a - b); render() }, done || guess.length === N || guess.filter(x => x === i).length > k)) }); $('check').disabled = done || guess.length !== N; $('clear').disabled = done; $('reveal').disabled = done; text('message', msg); $('suggest').hidden = !$('hint').checked || done; if (!$('suggest').hidden) { const r = rank()[0]; text('suggest', r && remaining.length > 1 ? `Question suggérée : ${questions[r.i][0]} (reste moyen : ${r.e.toFixed(2)})` : 'Tu peux proposer le code.') } renderNotes(); if (!$('explore').hidden) renderExplore() }
+        function renderNotes() { const d = $('marks'); d.replaceChildren(); marks.forEach((set, i) => { const p = document.createElement('p'); p.textContent = 'Position ' + letters[i]; d.append(p); const r = document.createElement('div'); r.className = 'row marks'; tiles.forEach((t, j) => { const b = tile(j, () => { set.has(j) ? set.delete(j) : set.add(j); renderNotes() }); b.classList.toggle('off', set.has(j)); b.setAttribute('aria-pressed', set.has(j)); r.append(b) }); d.append(r) }) }
+        function renderExplore() { text('remaining', `${remaining.length} codes compatibles sur ${all.length}`); const d = $('ranking'); d.replaceChildren(); rank().forEach((r, i) => { const tr = d.insertRow(); if (i === 0) tr.className = 'best';[questions[r.i][0], r.e.toFixed(2), r.w, r.h.toFixed(3)].forEach(v => tr.insertCell().textContent = v) }); const e = $('examples'); e.replaceChildren(); remaining.slice(0, 100).forEach(c => { const r = document.createElement('div'); r.className = 'tiles'; r.style.marginBottom = '6px'; c.forEach(i => r.append(tile(i))); e.append(r) }) }
+        $('ask').onclick = () => { if (done || !$('question').options.length) return; const i = +$('question').value, a = answer(secret, i); history.push({ i, a }); remaining = remaining.filter(c => answer(c, i) === a); render() }; $('check').onclick = () => { if (done || guess.length !== N) return; attempts++; if (guess.every((x, i) => x === secret[i])) { done = true; msg = `Bravo ! Code découvert en ${history.length} questions.` } else msg = 'Ce code est incorrect. Poursuis tes déductions.'; render() }; $('clear').onclick = () => { guess = []; render() }; $('reveal').onclick = () => { done = true; msg = 'Code révélé.'; render() }; $('new').onclick = newGame; $('length').onchange = newGame; $('counts').onchange = render; $('hint').onchange = render; $('criterion').onchange = render; $('resetmarks').onclick = () => { marks.forEach(s => s.clear()); renderNotes() }; document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-tab]').forEach(x => { x.classList.toggle('active', x === b); $(x.dataset.tab).hidden = x !== b }); render() }); newGame();
+    </script>
+</body>
+
+</html>

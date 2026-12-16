@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Les tours de Hanoï</title>
+    <link rel="stylesheet" href="../commun/commun.css">
+    <script defer src="../commun/commun.js"></script>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #f3f6f4;
+            color: #20382e;
+            font: 16px/1.5 system-ui, sans-serif
+        }
+
+        main {
+            max-width: 1000px;
+            margin: auto;
+            padding: 20px
+        }
+
+        h1 {
+            margin-bottom: 0
+        }
+
+        h2 {
+            margin-top: 0
+        }
+
+        .muted {
+            color: #52675e
+        }
+
+        nav,
+        .controls,
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin: 18px 0
+        }
+
+        button,
+        select {
+            font: inherit;
+            border: 1px solid #aabdb2;
+            border-radius: 8px;
+            padding: 9px 14px;
+            background: white;
+            color: #153e35;
+            cursor: pointer
+        }
+
+        button.active,
+        button.primary {
+            background: #153e35;
+            color: white
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: default
+        }
+
+        button:focus-visible,
+        select:focus-visible {
+            outline: 3px solid #ca8d26;
+            outline-offset: 3px
+        }
+
+        section {
+            background: white;
+            border: 1px solid #d6e1da;
+            border-radius: 14px;
+            padding: 20px
+        }
+
+        section[hidden] {
+            display: none
+        }
+
+        .stats>div {
+            flex: 1;
+            min-width: 110px;
+            background: #edf4ef;
+            padding: 12px;
+            border-radius: 9px
+        }
+
+        .stats strong {
+            display: block;
+            font-size: 1.6rem
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin: 20px 0
+        }
+
+        .tower {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            height: 260px;
+            padding: 0 4px 30px;
+            border: 2px solid transparent;
+            background: #f5f7f5;
+            touch-action: manipulation
+        }
+
+        .tower:before {
+            content: '';
+            position: absolute;
+            bottom: 30px;
+            top: 20px;
+            width: 9px;
+            background: #a68b69;
+            border-radius: 6px
+        }
+
+        .tower:after {
+            content: '';
+            position: absolute;
+            bottom: 28px;
+            width: 94%;
+            height: 7px;
+            background: #846b4d;
+            border-radius: 4px
+        }
+
+        .tower.selected {
+            border-color: #217c59;
+            background: #e4f3e9
+        }
+
+        .tower.hint {
+            border-color: #d19a32
+        }
+
+        .disk {
+            z-index: 1;
+            height: 24px;
+            border-radius: 7px;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-weight: 700;
+            box-shadow: inset 0 -3px #0002;
+            flex-shrink: 0
+        }
+
+        .tower-label {
+            position: absolute;
+            bottom: 2px;
+            font-weight: bold
+        }
+
+        .notice {
+            min-height: 3em;
+            padding: 12px;
+            background: #edf4ef;
+            border-radius: 8px
+        }
+
+        .history {
+            max-height: 180px;
+            overflow: auto;
+            padding-left: 28px
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%
+        }
+
+        td,
+        th {
+            padding: 8px;
+            border-bottom: 1px solid #d6e1da;
+            text-align: left
+        }
+
+        code {
+            background: #edf4ef;
+            padding: 2px 5px
+        }
+
+        pre {
+            white-space: pre-wrap;
+            background: #edf4ef;
+            padding: 14px;
+            border-radius: 8px
+        }
+
+        @media(max-width:500px) {
+            main {
+                padding: 10px
+            }
+
+            section {
+                padding: 12px
+            }
+
+            .tower {
+                height: 235px
+            }
+
+            .disk {
+                height: 22px;
+                font-size: 12px
+            }
+
+            button {
+                padding: 8px
+            }
+        }
+
+        .disk.draggable {
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none
+        }
+
+        .disk.dragging {
+            opacity: .3
+        }
+
+        .tower.drop-ok {
+            border-color: #217c59;
+            background: #e4f3e9
+        }
+
+        .tower.drop-no {
+            border-color: #b94747;
+            background: #fae7e7
+        }
+
+        .drag-ghost {
+            position: fixed;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: .9;
+            transform: translate(-50%, -50%);
+            margin: 0
+        }
+    </style>
+</head>
+
+<body>
+    <main><a class="elj-retour" href="../">← Retour au portail</a>
+        <h1>Les tours de Hanoï</h1>
+        <p class="muted">Déplacez tous les disques vers la tige C en un minimum de coups.</p>
+        <nav aria-label="Sections"><button class="active" data-tab="play">Jouer</button><button
+                data-tab="explore">Explorer</button><button data-tab="strategy">Comprendre la stratégie</button></nav>
+        <section id="play">
+            <div class="controls"><label>Nombre de disques <select id="count"></select></label><button
+                    id="reset">Nouvelle partie</button><button id="undo">Annuler</button><label><input type="checkbox"
+                        id="help"> Afficher le coup optimal</label></div>
+            <div class="stats">
+                <div>Déplacements<strong id="moves">0</strong></div>
+                <div>Minimum initial<strong id="minimum">7</strong></div>
+                <div>Minimum restant<strong id="remaining">—</strong></div>
+            </div>
+            <div id="board" class="board" aria-label="Trois tiges"></div>
+            <p id="message" class="notice" aria-live="polite"></p>
+            <p>Glissez le disque supérieur vers une autre tige, ou choisissez une tige de départ puis une tige de
+                destination. Seul le disque supérieur peut être déplacé; un grand disque ne peut jamais être posé sur un
+                plus petit.</p>
+            <details>
+                <summary>Historique des déplacements</summary>
+                <ol id="history" class="history"></ol>
+            </details>
+        </section>
+        <section id="explore" hidden>
+            <h2>Résolution automatique</h2>
+            <p>La démonstration poursuit la partie en cours par le chemin le plus court, même après une erreur.</p>
+            <div class="controls"><button id="step">Un coup optimal</button><button id="auto"
+                    class="primary">Démarrer</button><label>Vitesse <select id="speed">
+                        <option value="900">Lente</option>
+                        <option value="400" selected>Normale</option>
+                        <option value="100">Rapide</option>
+                    </select></label></div>
+            <div id="demo" class="board"></div>
+            <p id="demoStatus" aria-live="polite"></p>
+            <h2>Nombre minimal de coups</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Disques</th>
+                        <th>Minimum</th>
+                    </tr>
+                </thead>
+                <tbody id="numbers"></tbody>
+            </table>
+        </section>
+        <section id="strategy" hidden>
+            <h2>La stratégie récursive</h2>
+            <p>Pour déplacer n disques de A vers C, en utilisant B comme tige auxiliaire :</p>
+            <ol>
+                <li>Déplacer les n − 1 petits disques de A vers B.</li>
+                <li>Déplacer le plus grand disque de A vers C.</li>
+                <li>Déplacer les n − 1 petits disques de B vers C.</li>
+            </ol>
+            <p>Si M(n) est le nombre minimal de coups, alors M(0) = 0 et M(n) = 2M(n − 1) + 1. On obtient <strong>M(n) =
+                    2ⁿ − 1</strong>.</p>
+            <p>Il faut nécessairement libérer le plus grand disque avant de le déplacer vers C, puis reconstruire la
+                pile au-dessus de lui. La méthode atteint cette borne minimale.</p>
+            <pre>Hanoi(n, départ, arrivée, auxiliaire):
+    si n = 0 : retourner
+    Hanoi(n − 1, départ, auxiliaire, arrivée)
+    déplacer le disque supérieur de départ vers arrivée
+    Hanoi(n − 1, auxiliaire, arrivée, départ)</pre>
+            <p>Pour trouver un coup optimal depuis une position quelconque, l'application explore le graphe des
+                positions légales à partir de la position finale. Chaque arête représente un déplacement légal. Une
+                recherche en largeur donne la distance minimale jusqu'à la victoire.</p>
+        </section>
+    </main>
+    <div class="elj-credit" role="contentinfo">Énigmes, logique et jeux · 201-C33-ST</div>
+    <script>
+        'use strict';
+        const $ = id => document.getElementById(id), names = ['A', 'B', 'C'], palette = ['#287d70', '#426fa8', '#9b568d', '#b35c37', '#657c36', '#6656a4', '#a44754', '#36758a'];
+        let n = 3, state = 0, selected = -1, history = [], dist, powers, timer = null, tab = 'play', message = '';
+        function tops(s) { const a = [-1, -1, -1]; for (let d = 0; d < n; d++) { const p = Math.floor(s / powers[d]) % 3; if (a[p] === -1) a[p] = d } return a }
+        function neighbors(s) { const a = tops(s), out = []; for (let f = 0; f < 3; f++)if (a[f] >= 0) for (let t = 0; t < 3; t++)if (f !== t && (a[t] < 0 || a[f] < a[t])) out.push({ f, t, d: a[f], s: s + (t - f) * powers[a[f]] }); return out }
+        function solve() { powers = Array.from({ length: n }, (_, i) => 3 ** i); const size = 3 ** n; dist = new Int16Array(size).fill(-1); const q = [size - 1]; dist[size - 1] = 0; for (let k = 0; k < q.length; k++)for (const m of neighbors(q[k])) if (dist[m.s] < 0) { dist[m.s] = dist[q[k]] + 1; q.push(m.s) } }
+        function best() { return neighbors(state).find(m => dist[m.s] === dist[state] - 1) }
+        function stop() { if (timer !== null) clearTimeout(timer); timer = null; $('auto').textContent = 'Démarrer' }
+        function reset() { stop(); n = Number($('count').value); state = 0; selected = -1; history = []; solve(); message = 'Glissez un disque ou sélectionnez une tige de départ.'; render() }
+        function move(m) { history.push({ before: state, ...m }); state = m.s; selected = -1; message = dist[state] === 0 ? `Bravo ! Résolu en ${history.length} coups${history.length === 2 ** n - 1 ? ' — solution optimale !' : '.'}` : `Disque ${m.d + 1} : ${names[m.f]} → ${names[m.t]}.`; if (!dist[state]) stop(); render() }
+        function choose(p) { if (timer !== null || !dist[state]) return; if (selected === p) { selected = -1; message = 'Sélection annulée.' } else if (selected < 0) { if (tops(state)[p] < 0) message = 'Cette tige est vide.'; else { selected = p; message = 'Choisissez la tige de destination.' } } else { const m = neighbors(state).find(m => m.f === selected && m.t === p); if (m) { move(m); return } message = 'Déplacement interdit. Choisissez une autre destination.' } render() }
+        function draw(id, interactive) { const root = $(id); root.replaceChildren(); const hint = $('help').checked ? best() : null; for (let p = 0; p < 3; p++) { const b = document.createElement(interactive ? 'button' : 'div'); b.className = 'tower' + (interactive && selected === p ? ' selected' : '') + (interactive && hint && (hint.f === p || hint.t === p) ? ' hint' : ''); if (interactive) { b.type = 'button'; b.dataset.peg = p; b.setAttribute('aria-label', 'Tige ' + names[p]); b.setAttribute('aria-pressed', String(selected === p)); b.disabled = timer !== null || !dist[state]; b.onclick = () => choose(p) } for (let d = 0; d < n; d++)if (Math.floor(state / powers[d]) % 3 === p) { const disk = document.createElement('span'); disk.className = 'disk'; disk.style.width = (30 + 64 * (d + 1) / n) + '%'; disk.style.background = palette[d]; disk.textContent = d + 1; if (interactive && d === tops(state)[p] && timer === null && dist[state]) { disk.classList.add('draggable'); disk.addEventListener('pointerdown', e => startDrag(e, disk, p, d)) } b.append(disk) } const label = document.createElement('span'); label.className = 'tower-label'; label.textContent = names[p]; b.append(label); root.append(b) } }
+        let drag = null, suppressClick = false;
+        function startDrag(e, disk, p, d) {
+            if (!e.isPrimary || e.button !== 0 || drag || timer !== null || !dist[state]) return;
+            drag = { id: e.pointerId, disk, p, d, startX: e.clientX, startY: e.clientY, initial: state, ghost: null, target: -1 };
+            disk.setPointerCapture(e.pointerId);
+        }
+        function dragMove(e) {
+            if (!drag || e.pointerId !== drag.id) return;
+            if (!drag.ghost && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 5) return;
+            e.preventDefault();
+            if (!drag.ghost) { const r = drag.disk.getBoundingClientRect(); drag.ghost = drag.disk.cloneNode(true); drag.ghost.className = 'disk drag-ghost'; drag.ghost.style.width = r.width + 'px'; drag.ghost.style.height = r.height + 'px'; document.body.append(drag.ghost); drag.disk.classList.add('dragging') }
+            drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+            const tower = document.elementFromPoint(e.clientX, e.clientY)?.closest('#board .tower'); drag.target = tower ? Number(tower.dataset.peg) : -1;
+            document.querySelectorAll('#board .tower').forEach(b => { const t = Number(b.dataset.peg), over = t === drag.target && t !== drag.p; const legal = over && neighbors(state).some(m => m.f === drag.p && m.t === t); b.classList.toggle('drop-ok', !!legal); b.classList.toggle('drop-no', over && !legal) });
+        }
+        function endDrag(e, cancel = false) {
+            if (!drag || e.pointerId !== drag.id) return;
+            if (!cancel && drag.ghost) dragMove(e);
+            const a = drag; drag = null; if (a.disk.hasPointerCapture(e.pointerId)) a.disk.releasePointerCapture(e.pointerId);
+            if (!a.ghost) return;
+            a.ghost.remove(); a.disk.classList.remove('dragging'); document.querySelectorAll('#board .tower').forEach(b => b.classList.remove('drop-ok', 'drop-no'));
+            suppressClick = true; setTimeout(() => suppressClick = false, 0);
+            if (cancel || state !== a.initial || timer !== null) return;
+            const m = neighbors(state).find(m => m.f === a.p && m.t === a.target && m.d === a.d);
+            if (m) move(m); else if (a.target >= 0 && a.target !== a.p) { message = 'Déplacement interdit : un grand disque ne peut pas être posé sur un plus petit.'; render() }
+        }
+        document.addEventListener('pointermove', dragMove, { passive: false }); document.addEventListener('pointerup', e => endDrag(e)); document.addEventListener('pointercancel', e => endDrag(e, true)); document.addEventListener('click', e => { if (suppressClick && e.target.closest('#board')) { e.preventDefault(); e.stopImmediatePropagation() } }, true);
+        function render() { draw('board', true); draw('demo', false); $('moves').textContent = history.length; $('minimum').textContent = 2 ** n - 1; $('remaining').textContent = $('help').checked ? dist[state] : '—'; const m = $('help').checked ? best() : null; $('message').textContent = message + (m ? ` Conseil : disque ${m.d + 1}, ${names[m.f]} → ${names[m.t]}.` : ''); $('demoStatus').textContent = `${history.length} coups effectués · ${dist[state]} coups optimaux restants`; $('undo').disabled = !history.length || timer !== null; $('step').disabled = !dist[state] || timer !== null; $('auto').disabled = !dist[state]; $('history').replaceChildren(...history.map(m => { const li = document.createElement('li'); li.textContent = `Disque ${m.d + 1} : ${names[m.f]} → ${names[m.t]}`; return li })) }
+        function tick() { const m = best(); if (!m) { stop(); render(); return } move(m); if (dist[state]) timer = setTimeout(tick, Number($('speed').value)) }
+        for (let k = 2; k <= 8; k++) { const o = new Option(k, k, k === 3, k === 3); $('count').add(o); const tr = document.createElement('tr'); tr.innerHTML = `<td>${k}</td><td>${2 ** k - 1}</td>`; $('numbers').append(tr) }
+        $('count').onchange = reset; $('reset').onclick = reset; $('help').onchange = render; $('undo').onclick = () => { if (history.length) { stop(); state = history.pop().before; selected = -1; message = 'Dernier coup annulé.'; render() } }; $('step').onclick = () => { const m = best(); if (m) move(m) }; $('auto').onclick = () => { if (timer !== null) { stop(); render() } else if (dist[state]) { $('auto').textContent = 'Pause'; timer = setTimeout(tick, 0); render() } }; document.querySelectorAll('nav button').forEach(b => b.onclick = () => { stop(); tab = b.dataset.tab; document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === b)); document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== tab); render() }); reset();
+    </script>
+</body>
+
+</html>
