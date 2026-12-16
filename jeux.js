@@ -124,6 +124,15 @@ const jeux = [
     disponible: true,
   },
   {
+    titre: "Pig — Le jeu de dés",
+    dossier: "pig",
+    icone: "🎲",
+    categorie: "Probabilités",
+    theme: "probabilites",
+    description: "Prenez des risques, accumulez des points et découvrez la stratégie optimale pour gagner.",
+    disponible: true,
+  },
+  {
     titre: "Le triangle de Pascal",
     icone: "🔺",
     theme: "combinatoire",

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Pig — Jeu de dés</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #f3f6f3;
+            color: #20352d;
+            font: 16px system-ui, sans-serif
+        }
+
+        main {
+            max-width: 1000px;
+            margin: auto;
+            padding: 20px
+        }
+
+        h1 {
+            margin-bottom: 4px
+        }
+
+        section {
+            background: white;
+            border: 1px solid #dce5df;
+            border-radius: 14px;
+            padding: 20px;
+            margin: 16px 0
+        }
+
+        .controls,
+        .scores,
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: end
+        }
+
+        label {
+            display: grid;
+            gap: 5px;
+            flex: 1;
+            min-width: 130px
+        }
+
+        input,
+        select,
+        button {
+            font: inherit;
+            padding: 10px;
+            border: 1px solid #b8c9bf;
+            border-radius: 8px
+        }
+
+        button {
+            background: #153e35;
+            color: white;
+            cursor: pointer;
+            font-weight: 600
+        }
+
+        button.secondary {
+            background: white;
+            color: #153e35
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: default
+        }
+
+        .score {
+            flex: 1;
+            min-width: 120px;
+            background: #edf3ef;
+            padding: 16px;
+            border: 2px solid transparent;
+            border-radius: 12px
+        }
+
+        .score.active {
+            border-color: #39865f
+        }
+
+        .big {
+            font-size: 2rem;
+            font-weight: 700
+        }
+
+        .die {
+            font-size: 90px;
+            line-height: 1.2;
+            text-align: center
+        }
+
+        .bad {
+            color: #b32626
+        }
+
+        .muted {
+            color: #52665b
+        }
+
+        .advice {
+            background: #edf3ef;
+            padding: 14px;
+            border-radius: 10px
+        }
+
+        .recommended {
+            outline: 3px solid #d4a332;
+            outline-offset: 3px
+        }
+
+        #history {
+            max-height: 220px;
+            overflow: auto;
+            padding-left: 24px
+        }
+
+        #history li {
+            margin: 5px 0
+        }
+
+        progress {
+            width: 100%;
+            accent-color: #39865f
+        }
+
+        nav {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        nav button[aria-selected=true] {
+            background: #153e35;
+            color: white
+        }
+
+        [hidden] {
+            display: none !important
+        }
+
+        .check {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 12px 0
+        }
+
+        .check input {
+            width: 18px;
+            height: 18px
+        }
+    </style>
+    <link rel="stylesheet" href="../commun/commun.css">
+    <script defer src="../commun/commun.js"></script>
+</head>
+
+<body>
+    <main>
+        <a class="elj-retour" href="../">← Retour au portail</a>
+        <h1>Pig — Le jeu de dés</h1>
+        <p class="muted">Prendre un risque ou conserver ses points ?</p>
+        <nav><button data-tab="play" aria-selected="true">Jouer</button><button class="secondary" data-tab="explore"
+                aria-selected="false">Explorer</button><button class="secondary" data-tab="rules"
+                aria-selected="false">Comprendre la stratégie</button></nav>
+        <section id="play">
+            <div class="controls"><label>Face interdite<select id="bad"></select></label><label>Score cible<select
+                        id="goal">
+                        <option>30</option>
+                        <option>50</option>
+                        <option>75</option>
+                        <option selected>100</option>
+                        <option>150</option>
+                    </select></label><label>Adversaire<select id="mode">
+                        <option value="human">Deux joueurs</option>
+                        <option value="optimal" selected>Ordinateur optimal</option>
+                        <option value="random">Ordinateur aléatoire</option>
+                        <option value="safe">Ordinateur conservateur (20 points)</option>
+                    </select></label><label>Premier joueur<select id="first">
+                        <option value="0">Joueur 1</option>
+                        <option value="1">Joueur 2</option>
+                    </select></label><button id="new">Nouvelle partie</button></div>
+            <p id="status" role="status"></p>
+            <div class="scores">
+                <div class="score" id="s0">Joueur 1<div class="big" id="p0">0</div><progress id="bar0"></progress></div>
+                <div class="score" id="s1"><span id="name1">Ordinateur</span>
+                    <div class="big" id="p1">0</div><progress id="bar1"></progress>
+                </div>
+            </div>
+            <div class="die" id="die" aria-label="Dé">⚀</div>
+            <p style="text-align:center">Points du tour : <strong class="big" id="subtotal">0</strong></p>
+            <div class="actions" style="justify-content:center"><button id="roll">Lancer le dé</button><button id="hold"
+                    class="secondary">Conserver les points</button></div><label class="check"><input type="checkbox"
+                    id="show" checked> Afficher la stratégie optimale</label>
+            <div id="advice" class="advice" aria-live="polite"></div>
+            <h3>Historique</h3>
+            <ol id="history" reversed></ol>
+        </section>
+        <section id="explore" hidden>
+            <h2>Explorer une situation</h2>
+            <p>Modifie les scores pour observer comment la décision optimale évolue. Les paramètres de la partie active
+                sont utilisés.</p>
+            <div class="controls"><label>Ton score<input id="ea" type="number" min="0" value="40"></label><label>Score
+                    adverse<input id="eb" type="number" min="0" value="60"></label><label>Points du tour<input id="et"
+                        type="number" min="0" value="15"></label><button id="evaluate">Analyser</button></div>
+            <p id="exploreResult" class="advice"></p>
+        </section>
+        <section id="rules" hidden>
+            <h2>Règles</h2>
+            <p>À chaque lancer, la face interdite annule les points du tour et passe la main. Toute autre face ajoute sa
+                valeur aux points du tour. Conserver les points les ajoute au score permanent et passe la main. Le
+                premier joueur qui atteint la cible en conservant ses points gagne.</p>
+            <h2>Stratégie optimale</h2>
+            <p>Il ne suffit pas de maximiser le nombre moyen de points par tour : il faut maximiser la probabilité de
+                gagner la partie. La décision dépend des deux scores, des points du tour, de la face interdite et du
+                score cible.</p>
+            <p>Le calcul compare la probabilité de victoire en conservant les points à celle obtenue en lançant le dé,
+                en supposant que les deux joueurs jouent ensuite de manière optimale. Les probabilités sont calculées
+                numériquement par programmation dynamique.</p>
+            <p>Avec t points dans le tour et une face interdite f, le gain moyen immédiat d'un lancer est (21 − f −
+                t)/6. Ce critère local ne constitue pas nécessairement la meilleure stratégie pour gagner.</p>
+        </section>
+    </main>
+    <div class="elj-credit" role="contentinfo">Énigmes, logique et jeux · 201-C33-ST</div>
+    <script>
+        'use strict'; const $ = id => document.getElementById(id); for (let i = 1; i <= 6; i++)$('bad').add(new Option(i, i)); let goal = 100, bad = 1, mode = 'optimal', scores = [0, 0], turn = 0, t = 0, finished = false, timer = null, model = null, cache = new Map(), message = ''; const dice = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+        // Solve in descending order of permanent score sum. At each pair of scores,
+        // only the two zero-turn states are mutually dependent. Iterate that pair.
+        function solve(G, F) { const key = G + ':' + F; if (cache.has(key)) return cache.get(key); const faces = [1, 2, 3, 4, 5, 6].filter(x => x !== F), V = Array.from({ length: G * G }, (_, i) => new Float64Array(G - Math.floor(i / G) + 6)); const at = (a, b) => V[a * G + b]; function sweep(a, b, q) { const v = at(a, b), n = G - a; for (let k = n; k < n + 6; k++)v[k] = 1; for (let k = n - 1; k >= 0; k--) { let r = 1 - q; for (const f of faces) r += v[k + f]; r /= 6; v[k] = k === 0 ? r : Math.max(r, 1 - at(b, a + k)[0]); } return v[0]; } for (let sum = 2 * G - 2; sum >= 0; sum--) { for (let a = Math.max(0, sum - G + 1); a <= Math.min(G - 1, Math.floor(sum / 2)); a++) { const b = sum - a; let x = .5, y = .5; for (let i = 0; i < 100; i++) { const nx = sweep(a, b, y), ny = a === b ? nx : sweep(b, a, nx); const err = Math.max(Math.abs(nx - x), Math.abs(ny - y)); x = nx; y = ny; if (err < 1e-12) break; } sweep(a, b, y); if (a !== b) sweep(b, a, x); } } const result = { G, F, V, faces }; if (cache.size >= 3) cache.clear(); cache.set(key, result); return result; }
+        function decision(a, b, k) { if (a + k >= goal) return { hold: 1, roll: 1, best: 'hold', terminal: true }; const v = model.V[a * goal + b]; let r = 1 - model.V[b * goal + a][0]; for (const f of model.faces) r += v[k + f]; r /= 6; const h = k ? 1 - model.V[b * goal + a + k][0] : null; return { hold: h, roll: r, best: h !== null && h >= r - 1e-10 ? 'hold' : 'roll' }; }
+        const pct = x => (100 * x).toLocaleString('fr-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' %'; function describe(d) { return d.terminal ? 'Conserver : victoire certaine.' : `Décision optimale : ${d.best === 'roll' ? 'lancer le dé' : 'conserver les points'}. Lancer : ${pct(d.roll)} · Conserver : ${d.hold === null ? 'non permis' : pct(d.hold)}.`; } function cpu() { return mode !== 'human' && turn === 1; } function name(i) { return i === 1 && mode !== 'human' ? 'Ordinateur' : 'Joueur ' + (i + 1); } function log(s) { const li = document.createElement('li'); li.textContent = s; $('history').prepend(li); } function render() { for (let i = 0; i < 2; i++) { $('p' + i).textContent = scores[i]; $('s' + i).classList.toggle('active', !finished && turn === i); $('bar' + i).max = goal; $('bar' + i).value = scores[i]; } $('name1').textContent = name(1); $('subtotal').textContent = t; $('status').textContent = message || name(turn) + ' : à toi de jouer.'; $('roll').disabled = finished || cpu() || scores[turn] + t >= goal; $('hold').disabled = finished || cpu() || t === 0; const visible = $('show').checked && !finished && !cpu(); $('advice').hidden = !visible; const d = visible ? decision(scores[turn], scores[1 - turn], t) : null; if (d) $('advice').textContent = describe(d); for (const k of ['roll', 'hold']) $(k).classList.toggle('recommended', !!d && d.best === k); }
+        function schedule() { clearTimeout(timer); if (!finished && cpu()) timer = setTimeout(() => { let h = scores[turn] + t >= goal || (t > 0 && (mode === 'optimal' ? decision(scores[turn], scores[1 - turn], t).best === 'hold' : mode === 'safe' ? t >= 20 : Math.random() < .35)); h ? hold() : roll(); }, 650); } function pass() { t = 0; turn = 1 - turn; } function roll() { if (finished || scores[turn] + t >= goal) return; const f = 1 + Math.floor(Math.random() * 6); $('die').textContent = dice[f - 1]; $('die').classList.toggle('bad', f === bad); if (f === bad) { log(name(turn) + ' lance ' + f + ' : perd ' + t + ' points du tour.'); message = name(turn) + ' a obtenu la face interdite. À ' + name(1 - turn) + ' de jouer.'; pass(); } else { t += f; log(name(turn) + ' lance ' + f + ' : ' + t + ' points du tour.'); message = name(turn) + ' : ' + (scores[turn] + t >= goal ? 'conserve tes points pour gagner !' : 'lancer ou conserver ?'); } render(); schedule(); } function hold() { if (finished || !t) return; scores[turn] += t; log(name(turn) + ' conserve ' + t + ' points (total : ' + scores[turn] + ').'); t = 0; if (scores[turn] >= goal) { finished = true; message = name(turn) + ' remporte la partie !'; } else { pass(); message = name(turn) + ' : à toi de jouer.'; } render(); schedule(); } function start() { clearTimeout(timer); goal = +$('goal').value; bad = +$('bad').value; mode = $('mode').value; model = solve(goal, bad); scores = [0, 0]; turn = +$('first').value; t = 0; finished = false; message = ''; $('history').replaceChildren(); $('die').textContent = '⚀'; $('die').classList.remove('bad'); render(); schedule(); } function explore() { const a = +$('ea').value, b = +$('eb').value, k = +$('et').value; $('exploreResult').textContent = [a, b, k].every(Number.isInteger) && a >= 0 && b >= 0 && a < goal && b < goal && k >= 0 ? describe(decision(a, b, k)) : 'Entre des scores entiers compris entre 0 et ' + (goal - 1) + ' et des points du tour positifs ou nuls.'; } $('new').onclick = start; $('roll').onclick = () => { if (!cpu()) roll(); }; $('hold').onclick = () => { if (!cpu()) hold(); }; $('show').onchange = render; $('evaluate').onclick = explore; document.querySelectorAll('nav button').forEach(b => b.onclick = () => { document.querySelectorAll('nav button').forEach(x => { x.setAttribute('aria-selected', x === b); x.classList.toggle('secondary', x !== b); }); for (const id of ['play', 'explore', 'rules']) $(id).hidden = id !== b.dataset.tab; if (b.dataset.tab === 'explore') explore(); }); start();
+    </script>
+</body>
+
+</html>
+<!--  -->
