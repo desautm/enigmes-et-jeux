@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Blackjack — Conseiller stratégique</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, sans-serif;
+            background: #07271b;
+            color: #f3efe2
+        }
+
+        .wrap {
+            max-width: 1250px;
+            margin: auto;
+            padding: 16px;
+            display: grid;
+            grid-template-columns: 1fr 430px;
+            gap: 16px
+        }
+
+        @media(max-width:1050px) {
+            .wrap {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .table {
+            background: radial-gradient(ellipse at center, #14684a, #0b3f2d);
+            border: 8px solid #4a2f1b;
+            border-radius: 28px;
+            padding: 18px;
+            text-align: center
+        }
+
+        h1 {
+            font: 600 22px Georgia, serif;
+            color: #e4c777;
+            margin: 0 0 12px;
+            letter-spacing: 2px
+        }
+
+        .label {
+            font-size: 13px;
+            color: #bcd3c6;
+            margin: 8px
+        }
+
+        .cards {
+            display: flex;
+            justify-content: center;
+            min-height: 106px
+        }
+
+        .card {
+            width: 70px;
+            height: 102px;
+            background: #fffdf7;
+            color: #161616;
+            border-radius: 8px;
+            box-shadow: 0 3px 8px #0008;
+            position: relative;
+            font: 600 34px Georgia, serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: in .3s
+        }
+
+        .card+.card {
+            margin-left: -22px
+        }
+
+        .card small {
+            position: absolute;
+            top: 5px;
+            left: 6px;
+            font-size: 16px;
+            line-height: 1;
+            text-align: center
+        }
+
+        .card.red {
+            color: #c42032
+        }
+
+        .card.back {
+            background: repeating-linear-gradient(45deg, #8a1c28 0 8px, #6d121d 8px 16px);
+            border: 3px solid #fffdf7
+        }
+
+        @keyframes in {
+            from {
+                opacity: 0;
+                transform: translateY(-14px)
+            }
+        }
+
+        .hands {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            min-height: 165px
+        }
+
+        .hand {
+            padding: 8px;
+            border-radius: 14px;
+            border: 2px solid transparent
+        }
+
+        .hand.active {
+            border-color: #e4c777;
+            background: #0002
+        }
+
+        .info {
+            font-size: 13px;
+            margin-top: 6px
+        }
+
+        #msg {
+            min-height: 28px;
+            font-size: 19px;
+            font-weight: 600;
+            color: #f5da8b;
+            margin: 10px
+        }
+
+        button,
+        select,
+        input {
+            font: inherit;
+            border-radius: 10px;
+            border: 0;
+            padding: 10px 15px
+        }
+
+        button {
+            background: #e4c777;
+            color: #1d1605;
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        button:disabled {
+            opacity: .3;
+            cursor: default
+        }
+
+        button.alt {
+            background: #ffffff18;
+            color: #f3efe2
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 10px 0
+        }
+
+        input,
+        select {
+            background: #fff;
+            color: #111
+        }
+
+        #bet {
+            width: 85px
+        }
+
+        .side {
+            display: flex;
+            flex-direction: column;
+            gap: 12px
+        }
+
+        .panel {
+            background: #0d3527;
+            border: 1px solid #ffffff1c;
+            border-radius: 16px;
+            padding: 14px
+        }
+
+        .panel h3 {
+            margin: 0 0 10px;
+            font-size: 15px;
+            color: #e4c777
+        }
+
+        .big {
+            font-size: 32px;
+            font-weight: 700
+        }
+
+        .muted {
+            font-size: 12px;
+            color: #a9c0b3
+        }
+
+        .bar {
+            height: 8px;
+            background: #0006;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 8px 0;
+            position: relative
+        }
+
+        .bar i {
+            display: block;
+            height: 100%;
+            background: #e4c777
+        }
+
+        .bar:after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            border-left: 2px solid #e25858
+        }
+
+        .hide {
+            display: none
+        }
+
+        #advice {
+            margin: 12px 0;
+            padding: 12px;
+            background: #e4c77722;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600
+        }
+
+        table {
+            border-collapse: separate;
+            border-spacing: 2px;
+            width: 100%;
+            font-size: 11px;
+            text-align: center;
+            margin-bottom: 12px
+        }
+
+        caption {
+            font-size: 12px;
+            margin: 5px;
+            color: #bcd3c6
+        }
+
+        td,
+        th {
+            padding: 4px 1px;
+            border-radius: 4px
+        }
+
+        th {
+            background: #0005;
+            font-weight: 600
+        }
+
+        .H {
+            background: #b83b3b
+        }
+
+        .S {
+            background: #2f7d46
+        }
+
+        .D {
+            background: #2861a8
+        }
+
+        .Ds {
+            background: #1795a3
+        }
+
+        .P {
+            background: #8a4bb0
+        }
+
+        .now {
+            outline: 3px solid #fff;
+            outline-offset: 0
+        }
+
+        .dev {
+            box-shadow: inset 0 0 0 2px #ffd84a
+        }
+
+        .legend {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            font-size: 11px
+        }
+
+        .legend span {
+            padding: 3px 6px;
+            border-radius: 5px
+        }
+    </style>
+    <style>
+        :root {
+            color-scheme: light
+        }
+
+        body {
+            background: #f3f6f3;
+            color: #20352d;
+            font: 16px/1.5 system-ui, sans-serif;
+            padding: 24px 16px
+        }
+
+        .page {
+            max-width: 1250px;
+            margin: auto
+        }
+
+        .page h1 {
+            font: 700 clamp(1.65rem, 4vw, 2.25rem)/1.2 system-ui, sans-serif;
+            color: #153e35;
+            letter-spacing: 0;
+            margin: 12px 0 6px
+        }
+
+        .lede {
+            color: #52665b;
+            margin: 0 0 20px
+        }
+
+        .wrap {
+            padding: 0;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 430px);
+            align-items: start
+        }
+
+        .table {
+            color: #f3efe2;
+            border: 4px solid #153e35;
+            border-radius: 18px
+        }
+
+        .table h2 {
+            font-size: 18px;
+            color: #e4c777;
+            margin: 0 0 12px
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #dce5df;
+            color: #20352d;
+            min-width: 0
+        }
+
+        .panel h3 {
+            color: #153e35
+        }
+
+        .panel button {
+            background: #153e35;
+            color: white
+        }
+
+        .panel .muted {
+            color: #52665b
+        }
+
+        .panel .bar {
+            background: #edf3ef
+        }
+
+        .panel .bar i {
+            background: #12714f
+        }
+
+        .panel caption {
+            color: #52665b
+        }
+
+        .panel th {
+            background: #edf3ef
+        }
+
+        .panel td,
+        .legend span:not(.dev) {
+            color: white
+        }
+
+        .panel .now {
+            outline: 3px solid #153e35;
+            outline-offset: 0
+        }
+
+        .panel #advice {
+            background: #edf3ef
+        }
+
+        .panel input,
+        .panel select {
+            border: 1px solid #dce5df
+        }
+
+        .table button:focus-visible,
+        .panel button:focus-visible {
+            outline: 3px solid #d5ad6a;
+            outline-offset: 3px
+        }
+
+        .table .cards {
+            flex-wrap: wrap
+        }
+
+        .table .hand {
+            max-width: 100%
+        }
+
+        .panel table {
+            table-layout: fixed
+        }
+
+        .panel .legend {
+            line-height: 1.5
+        }
+
+        .elj-credit {
+            margin-top: 20px
+        }
+
+        @media(max-width:1050px) {
+            .wrap {
+                grid-template-columns: minmax(0, 1fr)
+            }
+        }
+
+        @media(max-width:480px) {
+            body {
+                padding: 12px 8px
+            }
+
+            .table {
+                padding: 10px
+            }
+
+            .card {
+                width: 58px;
+                height: 84px;
+                font-size: 28px
+            }
+
+            .cards {
+                min-height: 88px
+            }
+
+            .panel {
+                padding: 10px
+            }
+
+            .panel td,
+            .panel th {
+                font-size: 10px
+            }
+
+            .row button {
+                padding: 9px 11px
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="../commun/commun.css">
+    <script defer src="../commun/commun.js"></script>
+</head>
+
+<body>
+    <main class="page">
+        <a class="elj-retour" href="../">← Retour au portail</a>
+        <h1>Blackjack — Conseiller stratégique</h1>
+        <p class="lede">Explorez la stratégie de base et l’influence de la composition du paquet sur les décisions. Les
+            mises utilisent uniquement des points fictifs.</p>
+        <div class="wrap">
+            <div class="table">
+                <h2>♠ Table de blackjack ♥</h2>
+                <div class="label" id="dTotal">Croupier</div>
+                <div class="cards" id="dealer"></div>
+                <div id="msg">Place ta mise pour commencer</div>
+                <div class="hands" id="hands"></div>
+                <div class="label">Points : <b class="big" id="bank"></b></div>
+                <div class="row" id="betRow">
+                    <label>Mise <input type="number" id="bet" min="1" max="100" value="10"></label>
+                    <button class="alt" data-bet="1">1</button><button class="alt" data-bet="10">10</button><button
+                        class="alt" data-bet="25">25</button><button class="alt" data-bet="50">50</button><button
+                        class="alt" data-bet="100">Max</button>
+                    <button id="deal">Distribuer</button>
+                </div>
+                <div class="row">
+                    <button id="hit">Tirer (T)</button>
+                    <button id="stand">Rester (R)</button>
+                    <button id="double">Doubler (D)</button>
+                    <button id="split">Séparer (S)</button>
+                </div>
+                <div class="row"><button class="alt" id="reset">Nouvelle partie (100 points)</button></div>
+            </div>
+            <div class="side">
+                <div class="panel">
+                    <h3>Paquets</h3>
+                    <label>Nombre de jeux de cartes <select id="decks">
+                            <option>1</option>
+                            <option>2</option>
+                            <option>3</option>
+                            <option>4</option>
+                            <option>5</option>
+                            <option selected>6</option>
+                        </select></label>
+                    <div class="bar"><i id="pen"></i></div>
+                    <div class="muted" id="penTxt"></div>
+                </div>
+                <div class="panel">
+                    <h3>Score du paquet</h3>
+                    <button id="countBtn"></button>
+                    <div id="countBox" class="hide">
+                        <p><span class="big" id="count"></span></p>
+                        <div id="true"></div>
+                        <p class="muted">2 à 6 : +1 · 7 à 9 : 0 · 10, V, D, R, As : −1<br>Le score réel = score ÷
+                            paquets restants. La carte cachée du croupier compte seulement une fois dévoilée.</p>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h3>Conseiller stratégique</h3>
+                    <button id="gridBtn"></button>
+                    <div id="gridBox" class="hide">
+                        <label style="display:block;margin-top:12px;font-size:13px"><input type="checkbox" id="adjust"
+                                checked> Ajuster selon le score du paquet</label>
+                        <div id="advice"></div>
+                        <div class="legend"><span class="H">T Tirer</span><span class="S">R Rester</span><span
+                                class="D">D Doubler, sinon tirer</span><span class="Ds">Dr Doubler, sinon
+                                rester</span><span class="P">S Séparer</span><span class="dev">* Modifié par le
+                                score</span></div>
+                        <div id="grids"></div>
+                        <p class="muted">Stratégie de base, ajustée selon le score réel avec les déviations «
+                            Illustrious 18 » (sans l'assurance). Les seuils sont calibrés pour plusieurs paquets et sont
+                            approximatifs à 1 ou 2 paquets. Le croupier reste sur tous les 17, double après séparation
+                            permis, pas d'abandon ni d'assurance. Les tableaux changent pour 1, 2 et 3+ paquets. Ce
+                            conseil est une approximation fondée sur des tableaux, et non un calcul exact des
+                            probabilités à partir de toutes les cartes restantes.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="elj-credit" role="contentinfo">Énigmes, logique et jeux · 201-C33-ST</div>
+    </main>
+    <script>
+        const $ = id => document.getElementById(id);
+        const R = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'V', 'D', 'R'], SU = ['♠', '♥', '♦', '♣'];
+        let decks = 6, shoe = [], count = 0, bank = 100, dealer = [], hands = [], cur = 0, phase = 'bet', hole = false, busy = false;
+        const wait = ms => new Promise(r => setTimeout(r, ms));
+        function build() {
+            let a = []; for (let d = 0; d < decks; d++)for (const s of SU) for (const r of R) a.push({ r, s });
+            for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]] } return a
+        }
+        function shuffle() { shoe = build(); count = 0 }
+        const val = c => c.r == 'A' ? 11 : ['10', 'V', 'D', 'R'].includes(c.r) ? 10 : +c.r;
+        const hilo = c => { const v = val(c); return v >= 10 ? -1 : v <= 6 ? 1 : 0 };
+        function draw(visible = true) {
+            if (!shoe.length) {
+                const used = [...dealer, ...hands.flatMap(h => h.cards)]; shoe = build();
+                for (const u of used) { const i = shoe.findIndex(c => c.r == u.r && c.s == u.s); if (i >= 0) shoe.splice(i, 1) }
+                count = used.filter((c, i) => !(hole && c === dealer[1])).reduce((t, c) => t + hilo(c), 0)
+            }
+            const c = shoe.pop(); if (visible) count += hilo(c); return c
+        }
+        function reveal() { if (hole) { hole = false; count += hilo(dealer[1]) } }
+        function total(cs) {
+            let t = 0, a = 0; for (const c of cs) { t += val(c); if (c.r == 'A') a++ }
+            while (t > 21 && a) { t -= 10; a-- } return { t, soft: a > 0 }
+        }
+        const isBJ = cs => cs.length == 2 && total(cs).t == 21;
+        const canDouble = h => h.cards.length == 2 && !h.splitAces && bank >= h.bet;
+        const canSplit = h => h.cards.length == 2 && val(h.cards[0]) == val(h.cards[1]) && hands.length < 4 && !h.splitAces && bank >= h.bet;
+
+        let adjust = true;
+        const trueCount = () => count / Math.max(shoe.length / 52, .5);
+        const ge = n => t => t >= n, lt = n => t => t < n;
+        /* Illustrious 18 (sans assurance) : [tableau, ligne, colonne (0 = croupier 2 ... 9 = As), condition sur le score réel, action] */
+        const DEVS = [
+            ['hard', 16, 8, t => t > 0, 'S'], ['hard', 15, 8, ge(4), 'S'], ['hard', 16, 7, ge(5), 'S'],
+            ['pair', 10, 3, ge(5), 'P'], ['pair', 10, 4, ge(4), 'P'],
+            ['hard', 10, 8, ge(4), 'D'], ['hard', 10, 9, ge(4), 'D'], ['hard', 11, 9, ge(1), 'D'],
+            ['hard', 9, 0, ge(1), 'D'], ['hard', 9, 5, ge(3), 'D'],
+            ['hard', 12, 0, ge(3), 'S'], ['hard', 12, 1, ge(2), 'S'],
+            ['hard', 12, 2, lt(0), 'H'], ['hard', 12, 3, lt(-2), 'H'], ['hard', 12, 4, lt(-1), 'H'],
+            ['hard', 13, 0, lt(-1), 'H'], ['hard', 13, 1, lt(-2), 'H']];
+
+        /* Stratégie : une chaîne de 10 caractères par ligne (croupier 2..10, As). s = doubler sinon rester */
+        function tables() {
+            const hard = { 8: 'HHHHHHHHHH', 9: 'HDDDDHHHHH', 10: 'DDDDDDDDHH', 11: 'DDDDDDDDDH', 12: 'HHSSSHHHHH', 13: 'SSSSSHHHHH', 14: 'SSSSSHHHHH', 15: 'SSSSSHHHHH', 16: 'SSSSSHHHHH', 17: 'SSSSSSSSSS' };
+            const soft = { 13: 'HHHDDHHHHH', 14: 'HHHDDHHHHH', 15: 'HHDDDHHHHH', 16: 'HHDDDHHHHH', 17: 'HDDDDHHHHH', 18: 'SssssSSHHH', 19: 'SSSSSSSSSS', 20: 'SSSSSSSSSS' };
+            const pair = { 2: 'PPPPPPHHHH', 3: 'PPPPPPHHHH', 4: 'HHHPPHHHHH', 5: 'DDDDDDDDHH', 6: 'PPPPPHHHHH', 7: 'PPPPPPHHHH', 8: 'PPPPPPPPPP', 9: 'PPPPPSPPSS', 10: 'SSSSSSSSSS', 11: 'PPPPPPPPPP' };
+            if (decks <= 2) { hard[9] = 'DDDDDHHHHH'; hard[11] = 'DDDDDDDDDD'; pair[6] = 'PPPPPPHHHH'; pair[7] = 'PPPPPPPHHH' }
+            if (decks == 1) {
+                hard[8] = 'HHHDDHHHHH'; Object.assign(soft, { 13: 'HHDDDHHHHH', 14: 'HHDDDHHHHH', 17: 'DDDDDHHHHH', 18: 'SssssSSHHS', 19: 'SSSSsSSSSS' });
+                Object.assign(pair, { 3: 'PPPPPPPHHH', 4: 'HHPPPHHHHH', 7: 'PPPPPPPHSH' })
+            }
+            const base = { hard: { ...hard }, soft: { ...soft }, pair: { ...pair } }, dev = {}, all = { hard, soft, pair };
+            if (adjust) {
+                const tc = trueCount();
+                for (const [g, k, c, test, a] of DEVS) {
+                    const row = all[g][k];
+                    if (test(tc) && row[c] != a) { all[g][k] = row.slice(0, c) + a + row.slice(c + 1); dev[g + k + '-' + c] = base[g][k][c] }
+                }
+            }
+            return { hard, soft, pair, dev }
+        }
+        function optimal(h) {
+            const T = tables(), col = val(dealer[0]) - 2, { t, soft } = total(h.cards);
+            if (canSplit(h)) {
+                const k = val(h.cards[0]), a = T.pair[k][col];
+                if (a == 'P' || k != 5) if (a == 'P') return { g: 'pair', k, col, a }
+            }
+            let g, k;
+            if (!soft && t < 8) return { g: 'hard', k: 8, col, a: 'H' };
+            if (soft && t >= 13 && t <= 20) { g = 'soft'; k = t }
+            else if (soft && t == 12) { return { g: 'soft', k: 13, col, a: 'H' } }
+            else { g = 'hard'; k = Math.min(17, Math.max(8, t)); if (t >= 21) return { g, k: 17, col, a: 'S' } }
+            let a = T[g][k][col];
+            if (!canDouble(h)) { if (a == 'D') a = 'H'; if (a == 's') a = 'S' }
+            return { g, k, col, a }
+        }
+        const NAMES = { H: 'Tirer', S: 'Rester', D: 'Doubler', s: 'Doubler', P: 'Séparer' };
+        const SHORT = { H: 'T', S: 'R', D: 'D', s: 'Dr', P: 'S' }, CLS = { H: 'H', S: 'S', D: 'D', s: 'Ds', P: 'P' };
+        let showGrid = false, showCount = false;
+        function renderGrids() {
+            const T = tables(), o = phase == 'play' && !busy ? optimal(hands[cur]) : null;
+            const defs = [['hard', 'Mains dures', k => k == 8 ? '8' : k == 17 ? '17+' : k], ['soft', 'Mains souples (avec un As)', k => 'A,' + (k - 11)], ['pair', 'Paires', k => k == 11 ? 'A,A' : k + ',' + k]];
+            $('grids').innerHTML = defs.map(([g, n, f]) => `<table><caption>${n}</caption><tr><th>Toi</th>${[2, 3, 4, 5, 6, 7, 8, 9, 10, 'A'].map(x => `<th>${x}</th>`).join('')}</tr>${Object.keys(T[g]).map(k => `<tr><th>${f(+k)}</th>${[...T[g][k]].map((a, i) => `<td class="${CLS[a]}${T.dev[g + k + '-' + i] ? ' dev' : ''}${o && o.g == g && o.k == k && o.col == i ? ' now' : ''}"${T.dev[g + k + '-' + i] ? ` title="Stratégie de base : ${NAMES[T.dev[g + k + '-' + i]]}"` : ''}>${SHORT[a]}${T.dev[g + k + '-' + i] ? '*' : ''}</td>`).join('')}</tr>`).join('')}</table>`).join('');
+            const b = o && T.dev[o.g + o.k + '-' + o.col];
+            $('advice').textContent = o ? '💡 Action recommandée : ' + NAMES[o.a] + (b && NAMES[b] != NAMES[o.a] ? ` (ajusté au score, stratégie de base : ${NAMES[b]})` : '') : 'Le conseil apparaîtra pendant une main';
+        }
+        const cardHTML = (c, back) => back ? '<div class="card back"></div>' : `<div class="card${'♥♦'.includes(c.s) ? ' red' : ''}"><small>${c.r}<br>${c.s}</small>${c.s}</div>`;
+
+        function render() {
+            $('dealer').innerHTML = dealer.map((c, i) => cardHTML(c, i == 1 && hole)).join('');
+            $('dTotal').textContent = 'Croupier' + (dealer.length ? ' : ' + total(hole ? [dealer[0]] : dealer).t : '');
+            $('hands').innerHTML = hands.map((h, i) => `<div class="hand${phase == 'play' && i == cur && hands.length > 1 ? ' active' : ''}"><div class="cards">${h.cards.map(c => cardHTML(c)).join('')}</div><div class="info">Total : <b>${total(h.cards).t}</b> · Mise : ${h.bet}${h.res ? '<br><b>' + h.res + '</b>' : ''}</div></div>`).join('');
+            $('bank').textContent = bank;
+            const p = phase == 'play' && !busy, h = hands[cur];
+            $('hit').disabled = $('stand').disabled = !p;
+            $('double').disabled = !(p && canDouble(h)); $('split').disabled = !(p && canSplit(h));
+            const b = phase == 'bet';
+            $('deal').disabled = !b || bank < 1; $('bet').disabled = $('decks').disabled = !b; $('reset').disabled = !b;
+            const N = 52 * decks, used = N - shoe.length;
+            $('pen').style.width = used / N * 100 + '%';
+            $('penTxt').textContent = `${shoe.length} cartes restantes sur ${N}. ` + (used >= N / 2 ? 'Nouveau mélange à la prochaine manche.' : 'Mélange une fois la moitié passée.');
+            $('count').textContent = (count > 0 ? '+' : '') + count;
+            const tc = trueCount();
+            $('true').textContent = 'Score réel : ' + (tc > 0 ? '+' : '') + tc.toFixed(1);
+            $('countBox').classList.toggle('hide', !showCount); $('gridBox').classList.toggle('hide', !showGrid);
+            $('countBtn').textContent = showCount ? '🙈 Cacher le score' : '👁 Dévoiler le score';
+            $('gridBtn').textContent = showGrid ? '🙈 Cacher le conseil' : '👁 Dévoiler le conseil';
+            renderGrids();
+        }
+        async function deal() {
+            if (phase != 'bet' || bank < 1) return;
+            const bet = Math.floor(+$('bet').value);
+            if (!(bet >= 1 && bet <= 100)) { $('msg').textContent = 'La mise doit être entre 1 et 100 points'; return }
+            if (bet > bank) { $('msg').textContent = "Tu n'as pas assez de points pour cette mise"; return }
+            dealer = []; hands = []; let note = '';
+            if (shoe.length <= 26 * decks) { shuffle(); note = '🔀 Paquet mélangé, score remis à 0' }
+            bank -= bet; phase = 'play'; busy = true; cur = 0;
+            $('msg').textContent = note;
+            hands = [{ cards: [], bet }];
+            hands[0].cards.push(draw()); render(); await wait(280);
+            dealer.push(draw()); render(); await wait(280);
+            hands[0].cards.push(draw()); render(); await wait(280);
+            dealer.push(draw(false)); hole = true; render(); await wait(350);
+            busy = false;
+            if (isBJ(dealer) || isBJ(hands[0].cards)) return finish();
+            render();
+        }
+        async function next() {
+            while (cur < hands.length) {
+                const h = hands[cur];
+                if (h.cards.length == 1) { busy = true; render(); await wait(350); h.cards.push(draw()); busy = false }
+                if (!h.done && !h.splitAces && total(h.cards).t < 21) { render(); return }
+                cur++;
+            }
+            finish();
+        }
+        function act(a) {
+            if (phase != 'play' || busy) return;
+            const h = hands[cur]; $('msg').textContent = '';
+            if (a == 'hit') h.cards.push(draw());
+            if (a == 'stand') h.done = true;
+            if (a == 'double') { if (!canDouble(h)) return; bank -= h.bet; h.bet *= 2; h.cards.push(draw()); h.done = true }
+            if (a == 'split') {
+                if (!canSplit(h)) return; bank -= h.bet; const ace = h.cards[0].r == 'A';
+                hands.splice(cur + 1, 0, { cards: [h.cards.pop()], bet: h.bet, splitAces: ace }); h.splitAces = ace
+            }
+            next();
+        }
+        async function finish() {
+            phase = 'dealer'; busy = true; render(); await wait(450);
+            reveal(); render();
+            const natural = hands.length == 1 && isBJ(hands[0].cards), dBJ = isBJ(dealer);
+            if (!natural && !dBJ && hands.some(h => total(h.cards).t <= 21))
+                while (total(dealer).t < 17) { await wait(600); dealer.push(draw()); render() }
+            const d = total(dealer).t; let net = 0;
+            for (const h of hands) {
+                const t = total(h.cards).t; let pay;
+                if (natural && !dBJ) { pay = h.bet * 2.5; h.res = 'Blackjack! +' + h.bet * 1.5 }
+                else if (natural && dBJ) { pay = h.bet; h.res = 'Égalité' }
+                else if (dBJ) { pay = 0; h.res = 'Blackjack du croupier −' + h.bet }
+                else if (t > 21) { pay = 0; h.res = 'Sauté −' + h.bet }
+                else if (d > 21 || t > d) { pay = h.bet * 2; h.res = 'Gagné +' + h.bet }
+                else if (t == d) { pay = h.bet; h.res = 'Égalité' }
+                else { pay = 0; h.res = 'Perdu −' + h.bet }
+                bank += pay; net += pay - h.bet
+            }
+            phase = 'bet'; busy = false;
+            $('msg').textContent = bank < 1 ? "💀 Plus assez de points. Lance une nouvelle partie!" : net > 0 ? `🎉 +${net} points` : net < 0 ? `${net} points` : 'Égalité';
+            render();
+        }
+        $('deal').onclick = deal;
+        ['hit', 'stand', 'double', 'split'].forEach(a => $(a).onclick = e => { e.currentTarget.blur(); act(a) });
+        document.querySelectorAll('[data-bet]').forEach(b => b.onclick = () => { if (phase == 'bet') $('bet').value = Math.max(1, Math.min(+b.dataset.bet, Math.floor(bank))) });
+        $('countBtn').onclick = () => { showCount = !showCount; render() };
+        $('adjust').onchange = e => { adjust = e.target.checked; e.target.blur(); render() };
+        $('gridBtn').onclick = () => { showGrid = !showGrid; render() };
+        $('decks').onchange = e => { decks = +e.target.value; shuffle(); dealer = []; hands = []; $('msg').textContent = `Nouveau paquet de ${decks} jeu${decks > 1 ? 'x' : ''} de cartes`; render() };
+        $('reset').onclick = () => { if (phase != 'bet') return; bank = 100; dealer = []; hands = []; shuffle(); $('msg').textContent = 'Place ta mise pour commencer'; render() };
+        document.addEventListener('keydown', e => {
+            if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || ['INPUT', 'SELECT'].includes(e.target.tagName)) return;
+            const a = { t: 'hit', r: 'stand', d: 'double', s: 'split' }[e.key.toLowerCase()]; if (a) act(a)
+        });
+        shuffle(); render();
+    </script>
+</body>
+
+</html>
